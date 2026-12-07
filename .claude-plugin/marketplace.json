@@ -8,7 +8,8 @@
     {
       "name": "brandkit",
       "source": "./plugins/brandkit",
-      "description": "Brandkit: clickable back-office / ERP prototypes in a client's brand (skill brandkit-prototype)"
+      "description": "Brandkit: clickable back-office / ERP prototypes in a client's brand (skill brandkit-prototype)",
+      "category": "brandkit"
     }
   ]
 }

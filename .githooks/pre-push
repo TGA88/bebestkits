@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Everything pushed to this repo is public. Before a push this checks:
+#   - every new commit's files (tools/scan.py: banned words, e-mail addresses, home-folder paths)
+#   - every new commit's author and committer e-mail: only GitHub noreply addresses
+#     (<id>+<user>@users.noreply.github.com), so a personal address is never published
+#   - no notes refs (refs/notes/*): tools that write notes may store your name and e-mail there
+# Turn on once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+zero=0000000000000000000000000000000000000000
+fail=0
+while read -r lref lsha rref rsha; do
+  [ "$lsha" = "$zero" ] && continue                      # deleting a ref
+  case "$rref" in refs/notes/*) echo "pre-push: not pushing $rref (notes may hold names and e-mails)" >&2; fail=1; continue ;; esac
+  if [ "$rsha" = "$zero" ]; then range=$(git rev-list "$lsha" --not --remotes)
+  else range=$(git rev-list "$rsha..$lsha"); fi
+  [ -n "$range" ] || range=$(git rev-parse "$lsha^{commit}")
+  for c in $range; do
+    for e in $(git log -1 --format='%ae %ce' "$c"); do
+      case "$e" in *@users.noreply.github.com) ;; *) echo "pre-push: commit ${c:0:7} has a personal e-mail as author or committer (use your GitHub noreply address: git config user.email <id>+<user>@users.noreply.github.com)" >&2; fail=1; break ;; esac
+    done
+    python3 tools/scan.py --rev "$c" >/dev/null 2>&1 || { echo "pre-push: commit ${c:0:7} has words that must not be published:" >&2; python3 tools/scan.py --rev "$c" >&2 || true; fail=1; }
+  done
+done
+[ "$fail" = 0 ] || { echo "push stopped. Fix the files or e-mail, then rewrite the commits that hold them before pushing." >&2; exit 1; }

@@ -6,11 +6,23 @@ kit สำหรับ AI agent จาก bebestdev: skill และ plugin ท�
 
 ## มีอะไรบ้าง
 
-| plugin | skill | ใช้ทำอะไร | คู่มือ |
-|---|---|---|---|
-| `brandkit` | `brandkit-prototype` | หน้า prototype ของระบบหลังบ้าน / ERP ที่คลิกได้จริง ในแบรนด์ของลูกค้า | [USAGE.md](plugins/brandkit/skills/brandkit-prototype/USAGE.md) · [CHANGELOG](plugins/brandkit/skills/brandkit-prototype/CHANGELOG.md) |
+### plugin (skill · command · agent สำหรับ AI agent)
 
-ต้องมี Python 3 ในเครื่อง (skill ใช้รัน script · ไม่ต้องติดตั้งอะไรเพิ่ม)
+| kit | plugin | skill | ใช้ทำอะไร | คู่มือ |
+|---|---|---|---|---|
+| brandkit | `brandkit` | `brandkit-prototype` | หน้า prototype ของระบบหลังบ้าน / ERP ที่คลิกได้จริง ในแบรนด์ของลูกค้า | [USAGE.md](plugins/brandkit/skills/brandkit-prototype/USAGE.md) · [CHANGELOG](plugins/brandkit/skills/brandkit-prototype/CHANGELOG.md) |
+
+brandkit ต้องมี Python 3 ในเครื่อง (skill ใช้รัน script · ไม่ต้องติดตั้งอะไรเพิ่ม)
+
+### CLI (เครื่องมือ command line)
+
+ยังไม่มี · CLI แต่ละตัวแจกเป็นไฟล์ `.tgz` ใน [Releases](https://github.com/TGA88/bebestkits/releases) (tag `<cli>-v<เวอร์ชัน>`) ติดตั้งด้วย Node.js:
+
+```bash
+npm install -g https://github.com/TGA88/bebestkits/releases/download/<cli>-v<เวอร์ชัน>/<cli>-<เวอร์ชัน>.tgz
+```
+
+อัปเดต: รันคำสั่งเดิมด้วยเวอร์ชันใหม่ · plugin ที่ต้องใช้ CLI จะบอกไว้ในคู่มือของมัน
 
 ## ติดตั้ง
 
@@ -43,7 +55,7 @@ curl -fsSL https://raw.githubusercontent.com/TGA88/bebestkits/main/install.sh | 
 | `claude-project` | `<project>/.claude/skills/` |
 | `--dest <folder>` แทน `--tool` | โฟลเดอร์ skills ของเครื่องมืออื่น |
 
-`<project>` คือโฟลเดอร์ปัจจุบัน หรือบอกด้วย `--project <folder>` · `--list` ดูว่ามี skill อะไรบ้าง · ต้องมี curl และ tar
+`<project>` คือโฟลเดอร์ปัจจุบัน หรือบอกด้วย `--project <folder>` · `--list` ดูว่ามี skill อะไรบ้าง · `--help` ดูตัวเลือกทั้งหมด · ต้องมี curl และ tar
 
 หลังติดตั้ง: เปิด session ใหม่ของ agent แล้วสั่งงานเป็นภาษาธรรมดา เช่น "ทำ prototype หน้ารายการใบขอซื้อที่รออนุมัติ ใช้แบรนด์ sample"
 

@@ -14,6 +14,9 @@
 #   --project DIR          the project folder (default: current folder)
 #   --dest DIR             any other skills folder
 #   --ref REF              branch or tag to install from (default: main), e.g. brandkit-v1.1.0
+#   --from URL|FILE        another source: a .tar.gz of this repo on any web server or on disk
+#                          (also $BEBESTKITS_FROM); a header for a protected server can go in
+#                          $BEBESTKITS_HEADER, e.g. "Authorization: Bearer <token>"
 #
 # Straight from GitHub, no clone needed (needs curl and tar):
 #   curl -fsSL https://raw.githubusercontent.com/TGA88/bebestkits/main/install.sh | bash -s -- brandkit-prototype --tool codex
@@ -21,7 +24,7 @@
 set -euo pipefail
 
 REPO="TGA88/bebestkits"
-ref="main" tool="" project="." dest="" list=0 skills=()
+ref="main" tool="" project="." dest="" list=0 skills=() from="${BEBESTKITS_FROM:-}"
 die() { echo "install.sh: $*" >&2; exit 1; }
 
 while [ $# -gt 0 ]; do
@@ -30,8 +33,9 @@ while [ $# -gt 0 ]; do
     --project) project="${2:-}"; shift 2 ;;
     --dest) dest="${2:-}"; shift 2 ;;
     --ref) ref="${2:-}"; shift 2 ;;
+    --from) from="${2:-}"; shift 2 ;;
     --list) list=1; shift ;;
-    -h|--help) sed -n '2,23p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null || echo "see https://github.com/$REPO"; exit 0 ;;
+    -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/, ""); print; next} NR>1 {exit}' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null || echo "see https://github.com/$REPO"; exit 0 ;;
     -*) die "unknown option $1" ;;
     *) skills+=("$1"); shift ;;
   esac
@@ -40,12 +44,20 @@ done
 # use this clone when run from one, otherwise download the repo
 here=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; fi
-if [ -n "$here" ] && [ -d "$here/plugins" ] && [ "$ref" = "main" ]; then
+if [ -z "$from" ] && [ -n "$here" ] && [ -d "$here/plugins" ] && [ "$ref" = "main" ]; then
   src="$here"
 else
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-  curl -fsSL "https://codeload.github.com/$REPO/tar.gz/$ref" | tar -xz -C "$tmp" || die "could not download $REPO ($ref)"
+  if [ -n "$from" ] && [ -f "$from" ]; then
+    tar -xzf "$from" -C "$tmp" || die "could not unpack $from"
+  else
+    url="${from:-https://codeload.github.com/$REPO/tar.gz/$ref}"
+    hdr=(); [ -n "${BEBESTKITS_HEADER:-}" ] && hdr=(-H "$BEBESTKITS_HEADER")
+    curl -fsSL ${hdr[@]+"${hdr[@]}"} "$url" | tar -xz -C "$tmp" || die "could not download $url"
+  fi
   src="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -1)"
+  [ -d "$src/plugins" ] || src="$tmp"
+  [ -d "$src/plugins" ] || die "no plugins/ folder in the download"
 fi
 
 if [ "$list" = 1 ]; then
