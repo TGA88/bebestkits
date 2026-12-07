@@ -3,6 +3,11 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.1.1 — 2026-12-07
+
+- Install and upgrade through the bebestkits marketplace (`USAGE.md`): Claude Code plugin, Cowork /
+  claude.ai marketplace, or `install.sh` for other tools. No change to the kit or the pages.
+
 ## 1.1.0 — 2026-12-07
 
 - Own components: when the kit has no component for a screen, build it with `x-*` classes in

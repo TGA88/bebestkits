@@ -6,18 +6,19 @@ skill ที่ให้ agent (Claude Code · Cowork · Codex · Copilot · Cur
 
 ## ติดตั้ง
 
-ได้รับไฟล์ `brandkit-prototype.skill` (zip) แล้วติดตั้งตามเครื่องมือที่ใช้:
+skill นี้แจกผ่าน [bebestkits](https://github.com/TGA88/bebestkits) (plugin ชื่อ `brandkit`):
 
 | เครื่องมือ | วิธีติดตั้ง |
 |---|---|
-| Cowork · claude.ai | Settings > Capabilities > Skills → อัปโหลด `brandkit-prototype.skill` |
-| Claude Code (ทุกโปรเจกต์) | `unzip brandkit-prototype.skill -d ~/.claude/skills/` |
-| Claude Code (โปรเจกต์เดียว) | `unzip brandkit-prototype.skill -d <project>/.claude/skills/` |
-| Codex · VS Code | `unzip brandkit-prototype.skill -d <project>/.agents/skills/` |
-| Copilot | `unzip brandkit-prototype.skill -d <project>/.github/skills/` |
-| เครื่องมืออื่นที่รองรับ Agent Skills | แตก zip ลงโฟลเดอร์ skills ที่เครื่องมือนั้นอ่าน |
+| Claude Code | `/plugin marketplace add TGA88/bebestkits` แล้ว `/plugin install brandkit@bebestkits` |
+| Cowork · claude.ai | Customize > Plugins > Add > Add marketplace → `TGA88/bebestkits` → เลือก `brandkit` → Add |
+| Codex · VS Code | `curl -fsSL https://raw.githubusercontent.com/TGA88/bebestkits/main/install.sh \| bash -s -- brandkit-prototype --tool codex` |
+| Copilot | คำสั่งเดียวกัน ใช้ `--tool copilot` |
+| เครื่องมืออื่นที่รองรับ Agent Skills | คำสั่งเดียวกัน ใช้ `--dest <โฟลเดอร์ skills ของเครื่องมือนั้น>` |
 
-ตรวจว่าติดตั้งแล้ว: `cat ~/.claude/skills/brandkit-prototype/VERSION` (หรือ path ที่แตกไว้) ต้องได้เลขเวอร์ชัน · เปิด session ใหม่ของ agent หลังติดตั้ง
+ไม่ใช้ marketplace: โหลด `brandkit-prototype.skill` (zip) จาก [Releases](https://github.com/TGA88/bebestkits/releases) แล้วแตกลงโฟลเดอร์ skills เช่น `unzip brandkit-prototype.skill -d ~/.claude/skills/`
+
+ตรวจว่าติดตั้งแล้ว: Claude Code `/plugin` > Installed ต้องเห็น `brandkit` · เครื่องมืออื่นดูไฟล์ `VERSION` ในโฟลเดอร์ skill · เปิด session ใหม่ของ agent หลังติดตั้ง
 
 ## ใช้งาน
 
@@ -43,12 +44,16 @@ skill ที่ให้ agent (Claude Code · Cowork · Codex · Copilot · Cur
 
 ## อัปเกรด
 
-**1. อัปเกรด skill** เมื่อได้ไฟล์ `.skill` รุ่นใหม่:
+**1. อัปเกรด skill**
 
 | เครื่องมือ | วิธี |
 |---|---|
-| Cowork · claude.ai | อัปโหลดไฟล์ใหม่ทับตัวเดิม |
-| Claude Code · Codex · Copilot | ลบโฟลเดอร์เดิมแล้วแตกใหม่ (ไม่ให้มีไฟล์เก่าค้าง) เช่น `rm -rf ~/.claude/skills/brandkit-prototype && unzip brandkit-prototype.skill -d ~/.claude/skills/` |
+| Claude Code | `/plugin marketplace update bebestkits` แล้ว `/plugin` > Installed > `brandkit` > Update now แล้ว `/reload-plugins` · หรือเปิด auto-update ที่ `/plugin` > Marketplaces > `bebestkits` |
+| Cowork · claude.ai | marketplace ที่เพิ่มจาก claude.ai อัปเดตเอง |
+| Codex · Copilot · อื่น ๆ | รันคำสั่ง `curl … install.sh …` เดิมซ้ำ (แทนที่โฟลเดอร์เดิมทั้งก้อน) |
+| ติดตั้งจากไฟล์ `.skill` | ลบโฟลเดอร์เดิมแล้วแตกไฟล์ใหม่ (ไม่ให้มีไฟล์เก่าค้าง) |
+
+เคยแตก `.skill` ไว้เองแล้วเปลี่ยนมาใช้ plugin: ลบตัวเก่าออก จะได้ไม่มีสองชุด เช่น `rm -rf ~/.claude/skills/brandkit-prototype`
 
 ดูว่ามีอะไรใหม่: `CHANGELOG.md` ในโฟลเดอร์ skill
 
