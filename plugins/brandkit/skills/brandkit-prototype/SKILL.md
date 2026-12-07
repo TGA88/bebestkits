@@ -183,6 +183,30 @@ its class, what it is, its parts and states, and what it does (for example "`x-k
 per status, cards with requester / amount / age, drag a card to change its status"). Keep the
 summary short.
 
+### 6. Review round: collect what the reviewers say
+
+Make a review round when the prototype goes to other people to confirm (the user says the
+business team, the client or the users will review it), or when the user asks to collect
+feedback. Otherwise end the hand-over with one line saying you can make one.
+
+1. Write `review/items.md`: what the reviewers should confirm, one statement per line, which they
+   answer yes / no / not sure. Group the lines under `##` headings: the rules you built, what you
+   assumed, and from round 2 on, what changed since the last round. End a line with `(page.html)`
+   to link it to its page.
+2. Run `python3 <skill>/scripts/new_review.py --project .`. It writes `review/round-<N>/index.html`:
+   every page in a frame with "right / needs a change" and a comment box, then the items. Fix
+   the pages before you make the round, because the round shows the pages as they are.
+3. In the hand-over, tell the user to send the whole project folder (a zip). Reviewers open
+   `review/round-<N>/index.html`, answer, and press Send, which saves `feedback-<name>.json`.
+   The user puts the files in `review/round-<N>/`.
+4. When the files are back, run `new_review.py --read review/round-<N>`. Show the user the summary
+   it prints: what needs a change, the items answered no, and where reviewers disagree. Ask the
+   user to decide each disagreement, and confirm the list of changes with them before you edit.
+   Then change the pages, write the next `items.md` (the changes, plus the items still open), and
+   make the next round.
+
+Read `references/review.md` for how to write good items, the folder layout and the file format.
+
 ## Reference files
 
 | file | read it when |
@@ -192,5 +216,6 @@ summary short.
 | `references/js-api.md` | scripting: data attributes and functions of each JS module, DataGrid and chart config |
 | `references/brands.md` | making a new brand: the brand.md format and how the shades are calculated |
 | `references/custom-components.md` | the kit has no component for what the screen needs (step 4 of the ladder) |
+| `references/review.md` | making a review round or reading the feedback (step 6) |
 
 Templates are in `assets/templates/`, brand files in `assets/brands/`.

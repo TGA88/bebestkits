@@ -3,6 +3,15 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.2.0 — 2026-12-08
+
+- Review rounds: `scripts/new_review.py` makes `review/round-<N>/index.html`, one page where the
+  people who confirm the prototype mark each screen right or needing a change, answer the items to
+  confirm (rules built, assumptions, changes since the last round) with yes / no / not sure, and
+  send back `feedback-<name>.json`. `new_review.py --read` summarizes the files: what to change,
+  the items answered no, where reviewers disagree. The next round shows the last round's answers
+  (`references/review.md`, step 6 of `SKILL.md`). Nothing changes in the kit or in existing pages.
+
 ## 1.1.1 — 2026-12-07
 
 - Install and upgrade through the bebestkits marketplace (`USAGE.md`): Claude Code plugin, Cowork /

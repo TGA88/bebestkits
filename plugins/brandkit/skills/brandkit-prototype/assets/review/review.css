@@ -1,0 +1,60 @@
+/* Review page that scripts/new_review.py writes. Tokens only, so it follows the project's brand. */
+body { margin: 0; background: var(--color-surface-sunken); }
+.rv-wrap { max-width: 1600px; margin: 0 auto; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+.rv-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+.rv-head .ds-page-subtitle { max-width: 72ch; }
+.rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rv-progress { font: var(--font-label); color: var(--color-muted); }
+.rv-who { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.rv-who .ds-field { min-width: 260px; margin: 0; }
+
+.rv-pages { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.rv-page-list { display: flex; flex-direction: column; gap: var(--space-1); position: sticky; top: var(--space-4); }
+.rv-page-btn { display: flex; align-items: center; gap: var(--space-2); width: 100%; padding: var(--space-2) var(--space-3); text-align: left;
+  border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--color-body); font: var(--font-body); cursor: pointer; }
+.rv-page-btn:hover { background: var(--color-surface); }
+.rv-page-btn[aria-current="true"] { background: var(--color-surface); border-color: var(--color-border); color: var(--color-heading); box-shadow: var(--shadow-card); }
+.rv-page-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.rv-page-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-page-path { display: block; font: var(--font-caption); color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rv-frame { border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); box-shadow: var(--shadow-card); }
+.rv-frame-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); }
+.rv-frame-title { flex: 1; min-width: 0; font: var(--font-label); color: var(--color-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-frame iframe { display: block; width: 100%; height: 72vh; border: 0; background: var(--color-surface-sunken); }
+.rv-frame.is-phone iframe { width: 375px; max-width: 100%; margin: 0 auto; border-left: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
+
+.rv-answer { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border); }
+.rv-answer-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.rv-q { font: var(--font-label); color: var(--color-heading); }
+.rv-seg > button[aria-pressed="true"][data-v="ok"], .rv-seg > button[aria-pressed="true"][data-v="yes"] { color: var(--color-success); }
+.rv-seg > button[aria-pressed="true"][data-v="change"], .rv-seg > button[aria-pressed="true"][data-v="no"] { color: var(--color-error); }
+.rv-seg > button[aria-pressed="true"][data-v="unsure"] { color: var(--color-heading); }
+
+.rv-prev { padding: var(--space-2) var(--space-3); border-left: 3px solid var(--color-border-strong); background: var(--color-surface-sunken);
+  border-radius: var(--radius-sm); font: var(--font-caption); color: var(--color-muted); }
+.rv-prev b { color: var(--color-body); font-weight: var(--font-weight-semi-bold); }
+.rv-prev p { margin: var(--space-1) 0 0; white-space: pre-wrap; }
+
+.rv-groups { display: flex; flex-direction: column; gap: var(--space-4); }
+.rv-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rv-item { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--color-border); }
+.rv-item:first-child { border-top: 0; padding-top: 0; }
+.rv-item-head { display: flex; gap: var(--space-3); align-items: flex-start; }
+.rv-num { flex: none; min-width: 28px; height: 28px; padding: 0 var(--space-1); border-radius: var(--radius-full); background: var(--color-surface-sunken);
+  color: var(--color-muted); font: var(--font-caption); display: grid; place-items: center; }
+.rv-item.is-answered .rv-num { background: var(--color-primary); color: var(--color-on-primary); }
+.rv-item-text { flex: 1; min-width: 0; font: var(--font-body-lg); color: var(--color-heading); white-space: pre-wrap; }
+.rv-item-body { display: flex; flex-direction: column; gap: var(--space-2); padding-left: calc(28px + var(--space-3)); }
+
+.rv-hint { margin: 0; font: var(--font-caption); color: var(--color-muted); }
+.rv-empty { padding: var(--space-6); text-align: center; color: var(--color-muted); }
+
+@media (max-width: 900px) {
+  .rv-wrap { padding: var(--space-4); }
+  .rv-pages { grid-template-columns: 1fr; }
+  .rv-page-list { position: static; flex-direction: row; overflow-x: auto; }
+  .rv-page-btn { width: auto; flex: none; max-width: 240px; }
+  .rv-item-body { padding-left: 0; }
+}
+.rv-note { min-height: calc(var(--control-md) * 1.5); }
