@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สร้างโครงการ — example</title>
+<!-- A complete prototype page: copy it as a starting point. Change "reference" to another brand. -->
+<link rel="stylesheet" href="{{ASSETS}}/theme.css">
+<link rel="stylesheet" href="{{ASSETS}}/ds.css">
+<script src="{{ASSETS}}/ds.js" defer></script>
+</head>
+<body class="ds-shell">
+
+<header class="ds-topbar">
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-sidebar-toggle aria-label="เมนู"><i data-ds-icon="menu" data-ds-icon-class="ds-icon-md"></i></button>
+  <a class="ds-topbar-brand" href="#"><span class="ds-topbar-logo">P</span><span class="ds-hide-sm">Project Register</span></a>
+  <span class="ds-spacer"></span>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-theme-toggle aria-label="โหมดมืด"><i data-ds-icon="moon" data-ds-icon-class="ds-icon-md"></i></button>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="การแจ้งเตือน" data-ds-tooltip="การแจ้งเตือน" data-ds-tooltip-pos="bottom"><i data-ds-icon="bell" data-ds-icon-class="ds-icon-md"></i></button>
+  <div class="ds-dropdown">
+    <button class="ds-btn ds-btn-ghost" data-ds-menu style="padding: 0 var(--space-2)"><span class="ds-avatar">สม</span><span class="ds-hide-sm">สมชาย ใจดี</span><i data-ds-icon="chevron-down"></i></button>
+    <div class="ds-menu ds-menu-end" role="menu">
+      <a class="ds-menu-item" href="#"><i data-ds-icon="user"></i>โปรไฟล์</a>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="settings"></i>ตั้งค่า</a>
+      <div class="ds-menu-divider"></div>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="logout"></i>ออกจากระบบ</a>
+    </div>
+  </div>
+</header>
+
+<nav class="ds-sidebar" aria-label="เมนูหลัก">
+  <a class="ds-nav-item" href="#"><i data-ds-icon="home"></i><span>แดชบอร์ด</span></a>
+  <a class="ds-nav-item is-active" href="#"><i data-ds-icon="folder"></i><span>โครงการ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="columns"></i><span>แผนงบประมาณ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="clipboard"></i><span>รออนุมัติ</span><span class="ds-spacer"></span><span class="ds-count">4</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="chart"></i><span>รายงาน</span></a>
+  <div class="ds-nav-section">ผู้ดูแลระบบ</div>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="users"></i><span>ผู้ใช้งาน</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="settings"></i><span>ตั้งค่า</span></a>
+</nav>
+
+<main class="ds-main">
+  <div class="ds-page-header">
+    <div>
+      <ol class="ds-breadcrumb"><li><a href="#">โครงการ</a></li><li aria-current="page">สร้างโครงการ</li></ol>
+      <h1 class="ds-page-title">สร้างโครงการ</h1>
+      <p class="ds-page-subtitle">กรอกทีละขั้น ระบบจะตรวจช่องที่จำเป็นก่อนไปขั้นถัดไป</p>
+    </div>
+  </div>
+
+  <form class="ds-card" data-ds-wizard id="wizard" novalidate style="max-width: 960px">
+    <ol class="ds-steps">
+      <li class="ds-step is-current">ข้อมูลทั่วไป</li><li class="ds-step">งบประมาณ</li><li class="ds-step">เอกสาร</li><li class="ds-step">ตรวจทาน</li>
+    </ol>
+
+    <section data-ds-step class="ds-stack-md">
+      <div class="ds-form-grid">
+        <div class="ds-field ds-span-2">
+          <label class="ds-label is-required" for="w-name">ชื่อโครงการ</label>
+          <input class="ds-input" id="w-name" name="name" required maxlength="80" data-ds-count placeholder="เช่น ปรับปรุงคลังสินค้าภาคเหนือ">
+          <span class="ds-hint">ชื่อสั้น อ่านแล้วรู้ว่าทำอะไร</span>
+        </div>
+        <div class="ds-field">
+          <label class="ds-label is-required" for="w-owner">ผู้รับผิดชอบ</label>
+          <select class="ds-select" id="w-owner" name="owner" required data-ds-combobox>
+            <option value="">เลือกผู้รับผิดชอบ</option>
+            <optgroup label="ฝ่ายวิศวกรรม"><option>สมชาย ใจดี</option><option>ประเสริฐ ทองดี</option><option>อรุณ ศรีสุข</option></optgroup>
+            <optgroup label="ฝ่ายบัญชี"><option>วิภา สุขสันต์</option><option>นภา แสงทอง</option></optgroup>
+          </select>
+        </div>
+        <div class="ds-field">
+          <label class="ds-label" for="w-team">ทีมงาน</label>
+          <select class="ds-select" id="w-team" name="team" multiple data-ds-combobox data-placeholder="เลือกได้หลายคน">
+            <option>สมชาย ใจดี</option><option>ประเสริฐ ทองดี</option><option>อรุณ ศรีสุข</option><option>วิภา สุขสันต์</option><option>นภา แสงทอง</option><option>กมล รุ่งเรือง</option>
+          </select>
+        </div>
+        <div class="ds-field ds-span-2">
+          <span class="ds-label is-required" id="w-type-label">ประเภทโครงการ</span>
+          <div class="ds-radio-cards" role="radiogroup" aria-labelledby="w-type-label">
+            <label class="ds-radio-card"><input type="radio" name="type" value="new" required checked><span>ลงทุนใหม่<small>สร้าง ซื้อ หรือขยาย</small></span></label>
+            <label class="ds-radio-card"><input type="radio" name="type" value="improve"><span>ปรับปรุง<small>ของเดิมให้ดีขึ้น</small></span></label>
+            <label class="ds-radio-card"><input type="radio" name="type" value="maintain"><span>บำรุงรักษา<small>ซ่อม เปลี่ยนตามรอบ</small></span></label>
+          </div>
+        </div>
+        <div class="ds-field ds-span-2">
+          <label class="ds-label" for="w-desc">รายละเอียด</label>
+          <textarea class="ds-textarea" id="w-desc" name="description" maxlength="500" data-ds-count placeholder="เป้าหมาย ขอบเขต และผลที่คาดว่าจะได้"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section data-ds-step class="ds-stack-md" hidden>
+      <div class="ds-form-grid">
+        <div class="ds-field">
+          <label class="ds-label is-required" for="w-budget">งบประมาณ (บาท)</label>
+          <input class="ds-input ds-num" id="w-budget" name="budget" type="number" min="1" required placeholder="0">
+        </div>
+        <div class="ds-field">
+          <label class="ds-label is-required" for="w-source">แหล่งงบ</label>
+          <select class="ds-select" id="w-source" name="source" required data-ds-combobox data-ds-search="false">
+            <option value="">เลือก</option><option>งบลงทุนประจำปี</option><option>งบกลาง</option><option>เงินกู้</option>
+          </select>
+        </div>
+        <div class="ds-field ds-span-2">
+          <label class="ds-label is-required" for="w-period">ระยะเวลาโครงการ</label>
+          <input class="ds-input" id="w-period" name="period" data-ds-date-range data-ds-presets="false" required>
+          <span class="ds-hint">เลือกวันเริ่ม แล้วเลือกวันสิ้นสุด</span>
+        </div>
+        <div class="ds-field">
+          <label class="ds-label" for="w-approve">ต้องการผลอนุมัติภายใน</label>
+          <input class="ds-input" id="w-approve" name="approve_by" data-ds-date min="2026-12-07">
+        </div>
+      </div>
+      <details class="ds-collapse ds-collapse-flat">
+        <summary>แบ่งงวดเบิกจ่าย (ไม่บังคับ)</summary>
+        <div class="ds-collapse-body ds-form-grid">
+          <div class="ds-field"><label class="ds-label" for="w-p1">งวดที่ 1 (%)</label><input class="ds-input" id="w-p1" type="number" min="0" max="100" value="40"></div>
+          <div class="ds-field"><label class="ds-label" for="w-p2">งวดที่ 2 (%)</label><input class="ds-input" id="w-p2" type="number" min="0" max="100" value="60"></div>
+        </div>
+      </details>
+    </section>
+
+    <section data-ds-step class="ds-stack-md" hidden>
+      <div class="ds-field">
+        <span class="ds-label">เอกสารประกอบ</span>
+        <div data-ds-upload data-accept=".pdf,.xlsx,.docx,.png,.jpg" data-max-files="5" data-max-size="10"></div>
+        <span class="ds-hint">ใบเสนอราคาอย่างน้อย 1 ฉบับ (ทดลองแนบได้ ระบบนี้ไม่ได้อัปโหลดจริง)</span>
+      </div>
+    </section>
+
+    <section data-ds-step class="ds-stack-md" hidden>
+      <div class="ds-alert"><i data-ds-icon="info"></i><div class="ds-alert-body">ตรวจข้อมูลก่อนส่ง เมื่อส่งแล้วจะแก้ไขได้เฉพาะผู้อนุมัติ</div></div>
+      <dl class="ds-kv" id="w-review" style="max-width: 560px"></dl>
+    </section>
+
+    <div class="ds-wizard-footer">
+      <span class="ds-wizard-progress ds-muted"></span>
+      <span class="ds-spacer"></span>
+      <a class="ds-btn ds-btn-ghost" href="#">ยกเลิก</a>
+      <button type="button" class="ds-btn" data-ds-prev><i data-ds-icon="chevron-left"></i>ย้อนกลับ</button>
+      <button type="button" class="ds-btn ds-btn-primary" data-ds-next>ถัดไป<i data-ds-icon="chevron-right"></i></button>
+      <button type="submit" class="ds-btn ds-btn-primary" data-ds-finish><i data-ds-icon="check"></i>ส่งอนุมัติ</button>
+    </div>
+  </form>
+
+<script>
+  // fill the review step from the form, and show a result dialog on submit
+  const form = document.getElementById('wizard');
+  form.addEventListener('ds-step', e => {
+    if (e.detail.index !== 3) return;
+    const d = new FormData(form);
+    const typeName = { new: 'ลงทุนใหม่', improve: 'ปรับปรุง', maintain: 'บำรุงรักษา' };
+    const fmtDate = s => (s ? ds.dates.format(ds.dates.parseISO(s), ds.dates.locales.th) : '–');
+    const rows = [
+      ['ชื่อโครงการ', d.get('name')], ['ผู้รับผิดชอบ', d.get('owner')], ['ทีมงาน', d.getAll('team').join(', ') || '–'],
+      ['ประเภท', typeName[d.get('type')]], ['งบประมาณ', Number(d.get('budget') || 0).toLocaleString('th-TH') + ' บาท'], ['แหล่งงบ', d.get('source')],
+      ['ระยะเวลา', fmtDate(d.get('period_start')) + ' – ' + fmtDate(d.get('period_end'))],
+    ];
+    const dl = document.getElementById('w-review');
+    dl.textContent = '';
+    rows.forEach(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v || '–'; dl.append(dt, dd); });
+  });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    ds.busy(true);
+    await new Promise(r => setTimeout(r, 700));
+    ds.busy(false);
+    await ds.result({ type: 'success', title: 'ส่งอนุมัติแล้ว', message: 'โครงการถูกส่งให้ผู้อนุมัติ\nคุณจะได้รับแจ้งเมื่อมีผล' });
+    location.hash = '';
+  });
+</script>
+</main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผนงบประมาณ — example</title>
+<!-- A complete prototype page: copy it as a starting point. Change "reference" to another brand. -->
+<link rel="stylesheet" href="{{ASSETS}}/theme.css">
+<link rel="stylesheet" href="{{ASSETS}}/ds.css">
+<script src="{{ASSETS}}/ds.js" defer></script>
+</head>
+<body class="ds-shell">
+
+<header class="ds-topbar">
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-sidebar-toggle aria-label="เมนู"><i data-ds-icon="menu" data-ds-icon-class="ds-icon-md"></i></button>
+  <a class="ds-topbar-brand" href="#"><span class="ds-topbar-logo">P</span><span class="ds-hide-sm">Project Register</span></a>
+  <span class="ds-spacer"></span>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-theme-toggle aria-label="โหมดมืด"><i data-ds-icon="moon" data-ds-icon-class="ds-icon-md"></i></button>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="การแจ้งเตือน" data-ds-tooltip="การแจ้งเตือน" data-ds-tooltip-pos="bottom"><i data-ds-icon="bell" data-ds-icon-class="ds-icon-md"></i></button>
+  <div class="ds-dropdown">
+    <button class="ds-btn ds-btn-ghost" data-ds-menu style="padding: 0 var(--space-2)"><span class="ds-avatar">สม</span><span class="ds-hide-sm">สมชาย ใจดี</span><i data-ds-icon="chevron-down"></i></button>
+    <div class="ds-menu ds-menu-end" role="menu">
+      <a class="ds-menu-item" href="#"><i data-ds-icon="user"></i>โปรไฟล์</a>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="settings"></i>ตั้งค่า</a>
+      <div class="ds-menu-divider"></div>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="logout"></i>ออกจากระบบ</a>
+    </div>
+  </div>
+</header>
+
+<nav class="ds-sidebar" aria-label="เมนูหลัก">
+  <a class="ds-nav-item" href="#"><i data-ds-icon="home"></i><span>แดชบอร์ด</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="folder"></i><span>โครงการ</span></a>
+  <a class="ds-nav-item is-active" href="#"><i data-ds-icon="columns"></i><span>แผนงบประมาณ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="clipboard"></i><span>รออนุมัติ</span><span class="ds-spacer"></span><span class="ds-count">4</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="chart"></i><span>รายงาน</span></a>
+  <div class="ds-nav-section">ผู้ดูแลระบบ</div>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="users"></i><span>ผู้ใช้งาน</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="settings"></i><span>ตั้งค่า</span></a>
+</nav>
+
+<main class="ds-main">
+  <div class="ds-page-header">
+    <div>
+      <ol class="ds-breadcrumb"><li><a href="#">โครงการ</a></li><li aria-current="page">แผนงบประมาณ</li></ol>
+      <h1 class="ds-page-title">แผนงบประมาณ 2570</h1>
+      <p class="ds-page-subtitle">แก้ในตารางได้เลย การแก้ไขจะยังไม่ถูกบันทึกจนกด "บันทึก"</p>
+    </div>
+  </div>
+
+  <div id="budget"></div>
+
+<script>
+  // A data grid built in JS (functions for validation and saving need JS; plain JSON config also works).
+  addEventListener('DOMContentLoaded', () => setTimeout(() => {
+    const owners = ['สมชาย ใจดี', 'วิภา สุขสันต์', 'ประเสริฐ ทองดี', 'นภา แสงทอง', 'อรุณ ศรีสุข'];
+    const status = [{ value: 'draft', label: 'ร่าง' }, { value: 'review', label: 'รอตรวจ' }, { value: 'approved', label: 'อนุมัติแล้ว' }, { value: 'rejected', label: 'ถูกปฏิเสธ' }];
+    const names = ['ปรับปรุงคลังสินค้าภาคเหนือ', 'ระบบบัญชีใหม่', 'ขยายสาขาภาคใต้', 'อบรมพนักงานใหม่', 'เปลี่ยนระบบไฟส่องสว่าง', 'ติดตั้งโซลาร์เซลล์',
+      'ปรับปรุงห้องประชุม', 'ระบบกล้องวงจรปิด', 'จัดซื้อรถขนส่ง', 'พัฒนาแอปพนักงาน', 'ซ่อมบำรุงสายพาน', 'ปรับปรุงโรงอาหาร'];
+    const rows = Array.from({ length: 37 }, (_, i) => ({
+      id: i + 1, code: 'PRJ-' + String(i + 1).padStart(3, '0'),
+      name: names[i % names.length] + (i >= names.length ? ' ระยะ ' + (Math.floor(i / names.length) + 1) : ''),
+      owner: owners[i % 5], status: status[(i * 7) % 4].value, budget: ((i * 37) % 50 + 1) * 25000, spent: ((i * 37) % 50 + 1) * 25000 * ((i * 13) % 10) / 10,
+      start: '2027-' + String((i % 12) + 1).padStart(2, '0') + '-' + String((i * 3) % 28 + 1).padStart(2, '0'), capex: i % 3 === 0,
+    }));
+    ds.datagrid('#budget', {
+      label: 'แผนงบประมาณ 2570', pageSize: 10,
+      columns: [
+        { field: 'code', header: 'รหัส', width: 110, frozen: true },
+        { field: 'name', header: 'ชื่อโครงการ', editable: true, required: true, maxLength: 80, width: 260 },
+        { field: 'owner', header: 'ผู้รับผิดชอบ', type: 'select', options: owners, editable: true, required: true },
+        { field: 'status', header: 'สถานะ', type: 'select', options: status, editable: true, width: 130 },
+        { field: 'budget', header: 'งบประมาณ (บาท)', type: 'number', editable: true, required: true, min: 1, max: 50000000, total: 'sum', width: 170 },
+        { field: 'spent', header: 'เบิกแล้ว (บาท)', type: 'number', editable: true, min: 0, total: 'sum', width: 160,
+          validate: (v, row) => (v > row.budget ? 'เบิกเกินงบ' : '') },
+        { field: 'start', header: 'วันเริ่ม', type: 'date', editable: true, min: '2027-01-01', max: '2027-12-31' },
+        { field: 'capex', header: 'ลงทุน', type: 'boolean', editable: true, width: 90 },
+      ],
+      rows,
+      newRow: () => ({ status: 'draft', start: '2027-01-01' }),
+      // replace with a fetch() to the real API; throw to keep the edits on screen
+      onSave: changes => new Promise(resolve => { console.log('save', changes); setTimeout(resolve, 600); }),
+    });
+  }, 0));
+</script>
+
+</main>
+</body>
+</html>

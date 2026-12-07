@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype</title>
+<!-- A complete prototype page: copy it as a starting point. Change "reference" to another brand. -->
+<link rel="stylesheet" href="{{ASSETS}}/theme.css">
+<link rel="stylesheet" href="{{ASSETS}}/ds.css">
+<script src="{{ASSETS}}/ds.js" defer></script>
+</head>
+<body class="ds-shell">
+
+<header class="ds-topbar">
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-sidebar-toggle aria-label="เมนู"><i data-ds-icon="menu" data-ds-icon-class="ds-icon-md"></i></button>
+  <a class="ds-topbar-brand" href="#"><span class="ds-topbar-logo">P</span><span class="ds-hide-sm">Project Register</span></a>
+  <span class="ds-spacer"></span>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-theme-toggle aria-label="โหมดมืด"><i data-ds-icon="moon" data-ds-icon-class="ds-icon-md"></i></button>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="การแจ้งเตือน" data-ds-tooltip="การแจ้งเตือน" data-ds-tooltip-pos="bottom"><i data-ds-icon="bell" data-ds-icon-class="ds-icon-md"></i></button>
+  <div class="ds-dropdown">
+    <button class="ds-btn ds-btn-ghost" data-ds-menu style="padding: 0 var(--space-2)"><span class="ds-avatar">สม</span><span class="ds-hide-sm">สมชาย ใจดี</span><i data-ds-icon="chevron-down"></i></button>
+    <div class="ds-menu ds-menu-end" role="menu">
+      <a class="ds-menu-item" href="#"><i data-ds-icon="user"></i>โปรไฟล์</a>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="settings"></i>ตั้งค่า</a>
+      <div class="ds-menu-divider"></div>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="logout"></i>ออกจากระบบ</a>
+    </div>
+  </div>
+</header>
+
+<nav class="ds-sidebar" aria-label="เมนูหลัก">
+  <a class="ds-nav-item is-active" href="#"><i data-ds-icon="home"></i><span>แดชบอร์ด</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="folder"></i><span>โครงการ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="columns"></i><span>แผนงบประมาณ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="clipboard"></i><span>รออนุมัติ</span><span class="ds-spacer"></span><span class="ds-count">4</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="chart"></i><span>รายงาน</span></a>
+  <div class="ds-nav-section">ผู้ดูแลระบบ</div>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="users"></i><span>ผู้ใช้งาน</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="settings"></i><span>ตั้งค่า</span></a>
+</nav>
+
+<main class="ds-main">
+  <div class="ds-page-header">
+    <div>
+      <ol class="ds-breadcrumb"><li><a href="#">หน้าหลัก</a></li><li aria-current="page">หน้าใหม่</li></ol>
+      <h1 class="ds-page-title">หน้าใหม่</h1>
+      <p class="ds-page-subtitle">คำอธิบายสั้น ๆ ของหน้านี้</p>
+    </div>
+    <button class="ds-btn ds-btn-primary"><i data-ds-icon="plus"></i>สร้าง</button>
+  </div>
+
+  <div class="ds-card">
+    <div class="ds-empty">
+      <i data-ds-icon="folder"></i>
+      <div class="ds-empty-title">เริ่มสร้างหน้านี้</div>
+      <p>แทนที่การ์ดนี้ด้วยเนื้อหาจริง</p>
+    </div>
+  </div>
+</main>
+</body>
+</html>

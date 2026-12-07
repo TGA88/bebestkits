@@ -1,0 +1,14 @@
+{
+  "name": "bebestkits",
+  "owner": {
+    "name": "bebestdev"
+  },
+  "description": "Kits from bebestdev: skills and plugins for AI coding agents",
+  "plugins": [
+    {
+      "name": "brandkit",
+      "source": "./plugins/brandkit",
+      "description": "Brandkit: clickable back-office / ERP prototypes in a client's brand (skill brandkit-prototype)"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายการโครงการ — example</title>
+<!-- A complete prototype page: copy it as a starting point. Change "reference" to another brand. -->
+<link rel="stylesheet" href="{{ASSETS}}/theme.css">
+<link rel="stylesheet" href="{{ASSETS}}/ds.css">
+<script src="{{ASSETS}}/ds.js" defer></script>
+</head>
+<body class="ds-shell">
+
+<header class="ds-topbar">
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-sidebar-toggle aria-label="เมนู"><i data-ds-icon="menu" data-ds-icon-class="ds-icon-md"></i></button>
+  <a class="ds-topbar-brand" href="#"><span class="ds-topbar-logo">P</span><span class="ds-hide-sm">Project Register</span></a>
+  <span class="ds-spacer"></span>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-theme-toggle aria-label="โหมดมืด"><i data-ds-icon="moon" data-ds-icon-class="ds-icon-md"></i></button>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="การแจ้งเตือน" data-ds-tooltip="การแจ้งเตือน" data-ds-tooltip-pos="bottom"><i data-ds-icon="bell" data-ds-icon-class="ds-icon-md"></i></button>
+  <div class="ds-dropdown">
+    <button class="ds-btn ds-btn-ghost" data-ds-menu style="padding: 0 var(--space-2)"><span class="ds-avatar">สม</span><span class="ds-hide-sm">สมชาย ใจดี</span><i data-ds-icon="chevron-down"></i></button>
+    <div class="ds-menu ds-menu-end" role="menu">
+      <a class="ds-menu-item" href="#"><i data-ds-icon="user"></i>โปรไฟล์</a>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="settings"></i>ตั้งค่า</a>
+      <div class="ds-menu-divider"></div>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="logout"></i>ออกจากระบบ</a>
+    </div>
+  </div>
+</header>
+
+<nav class="ds-sidebar" aria-label="เมนูหลัก">
+  <a class="ds-nav-item" href="#"><i data-ds-icon="home"></i><span>แดชบอร์ด</span></a>
+  <a class="ds-nav-item is-active" href="#"><i data-ds-icon="folder"></i><span>โครงการ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="columns"></i><span>แผนงบประมาณ</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="clipboard"></i><span>รออนุมัติ</span><span class="ds-spacer"></span><span class="ds-count">4</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="chart"></i><span>รายงาน</span></a>
+  <div class="ds-nav-section">ผู้ดูแลระบบ</div>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="users"></i><span>ผู้ใช้งาน</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="settings"></i><span>ตั้งค่า</span></a>
+</nav>
+
+<main class="ds-main">
+  <div class="ds-page-header">
+    <div>
+      <ol class="ds-breadcrumb"><li><a href="#">หน้าหลัก</a></li><li aria-current="page">โครงการ</li></ol>
+      <h1 class="ds-page-title">โครงการ</h1>
+      <p class="ds-page-subtitle">โครงการทั้งหมดในหน่วยงานของคุณ</p>
+    </div>
+    <button class="ds-btn"><i data-ds-icon="download"></i>ส่งออก</button>
+    <a class="ds-btn ds-btn-primary" href="#"><i data-ds-icon="plus"></i>สร้างโครงการ</a>
+  </div>
+
+  <div class="ds-grid" style="margin-bottom: var(--space-section)">
+    <div class="ds-col-3 ds-card ds-stat"><span class="ds-stat-label">ทั้งหมด</span><span class="ds-stat-value">128</span><span class="ds-stat-delta is-up">▲ 12 จากเดือนก่อน</span></div>
+    <div class="ds-col-3 ds-card ds-stat"><span class="ds-stat-label">รออนุมัติ</span><span class="ds-stat-value">4</span><span class="ds-stat-delta">2 เกินกำหนด</span></div>
+    <div class="ds-col-3 ds-card ds-stat"><span class="ds-stat-label">กำลังดำเนินการ</span><span class="ds-stat-value">37</span><span class="ds-stat-delta is-up">▲ 5</span></div>
+    <div class="ds-col-3 ds-card ds-stat"><span class="ds-stat-label">งบประมาณรวม (ล้านบาท)</span><span class="ds-stat-value">54.2</span><span class="ds-stat-delta is-down">▼ 3.1%</span></div>
+  </div>
+
+  <div class="ds-table-wrap">
+    <div class="ds-table-toolbar">
+      <div class="ds-input-group" style="width: 280px">
+        <span class="ds-input-icon"><i data-ds-icon="search"></i></span>
+        <input class="ds-input ds-input-sm" placeholder="ค้นหาด้วยรหัสหรือชื่อโครงการ">
+      </div>
+      <button class="ds-chip" data-ds-chip-toggle aria-pressed="true">ทั้งหมด</button>
+      <button class="ds-chip" data-ds-chip-toggle aria-pressed="false">ของฉัน</button>
+      <button class="ds-chip" data-ds-chip-toggle aria-pressed="false">รออนุมัติ</button>
+      <span class="ds-spacer"></span>
+      <button class="ds-btn ds-btn-sm" data-ds-open="#filters" id="filter-btn"><i data-ds-icon="filter"></i>ตัวกรอง<span class="ds-count" hidden></span></button>
+    </div>
+    <div class="ds-table-toolbar" id="active-filters" hidden style="padding-top: 0"></div>
+    <table class="ds-table ds-table-striped" data-ds-sort>
+      <thead><tr>
+        <th class="is-check"><input type="checkbox" data-ds-select-all aria-label="เลือกทั้งหมด"></th>
+        <th aria-sort="none">รหัส</th><th aria-sort="none">ชื่อโครงการ</th><th aria-sort="none">ผู้รับผิดชอบ</th>
+        <th aria-sort="none">สถานะ</th><th aria-sort="none" class="is-num">งบประมาณ (บาท)</th><th>ความคืบหน้า</th><th class="is-actions"></th>
+      </tr></thead>
+      <tbody>
+        <tr data-status="approved" data-owner="สมชาย ใจดี" data-budget="1250000" data-start="2026-03-01"><td><input type="checkbox" aria-label="เลือก"></td><td>PRJ-001</td><td>ปรับปรุงคลังสินค้าภาคเหนือ</td><td>สมชาย ใจดี</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">1,250,000</td><td><div class="ds-progress"><span style="width: 80%"></span></div></td><td class="is-actions"><button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" aria-label="ดู"><i data-ds-icon="eye"></i></button></td></tr>
+        <tr data-status="review" data-owner="วิภา สุขสันต์" data-budget="3400000" data-start="2026-06-15"><td><input type="checkbox" aria-label="เลือก"></td><td>PRJ-002</td><td>ระบบบัญชีใหม่</td><td>วิภา สุขสันต์</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">3,400,000</td><td><div class="ds-progress ds-progress-warning"><span style="width: 35%"></span></div></td><td class="is-actions"><button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" aria-label="ดู"><i data-ds-icon="eye"></i></button></td></tr>
+        <tr data-status="active" data-owner="ประเสริฐ ทองดี" data-budget="980000" data-start="2026-09-01"><td><input type="checkbox" aria-label="เลือก"></td><td>PRJ-003</td><td>ขยายสาขาภาคใต้</td><td>ประเสริฐ ทองดี</td><td><span class="ds-badge ds-badge-info">กำลังดำเนินการ</span></td><td class="is-num">980,000</td><td><div class="ds-progress"><span style="width: 55%"></span></div></td><td class="is-actions"><button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" aria-label="ดู"><i data-ds-icon="eye"></i></button></td></tr>
+        <tr data-status="closed" data-owner="นภา แสงทอง" data-budget="120000" data-start="2026-01-10"><td><input type="checkbox" aria-label="เลือก"></td><td>PRJ-004</td><td>อบรมพนักงานใหม่ 2026</td><td>นภา แสงทอง</td><td><span class="ds-badge">ปิดแล้ว</span></td><td class="is-num">120,000</td><td><div class="ds-progress ds-progress-success"><span style="width: 100%"></span></div></td><td class="is-actions"><button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" aria-label="ดู"><i data-ds-icon="eye"></i></button></td></tr>
+        <tr data-status="rejected" data-owner="สมชาย ใจดี" data-budget="450000" data-start="2026-11-20"><td><input type="checkbox" aria-label="เลือก"></td><td>PRJ-005</td><td>เปลี่ยนระบบไฟส่องสว่าง</td><td>สมชาย ใจดี</td><td><span class="ds-badge ds-badge-error">ถูกปฏิเสธ</span></td><td class="is-num">450,000</td><td><div class="ds-progress ds-progress-error"><span style="width: 10%"></span></div></td><td class="is-actions"><button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" aria-label="ดู"><i data-ds-icon="eye"></i></button></td></tr>
+      </tbody>
+    </table>
+    <div class="ds-table-footer">
+      <span>แสดง 1–5 จาก 128 รายการ</span>
+      <div class="ds-pagination">
+        <button disabled aria-label="ก่อนหน้า"><i data-ds-icon="chevron-left"></i></button>
+        <button aria-current="page">1</button><button>2</button><button>3</button><span>…</span><button>26</button>
+        <button aria-label="ถัดไป"><i data-ds-icon="chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog class="ds-dialog ds-drawer" id="filters" aria-labelledby="filters-title">
+  <div class="ds-dialog-header">
+    <h2 class="ds-dialog-title" id="filters-title">ตัวกรอง</h2>
+    <button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" data-ds-close aria-label="ปิด"><i data-ds-icon="x"></i></button>
+  </div>
+  <form class="ds-dialog-body ds-stack-md" id="filter-form">
+    <div class="ds-field">
+      <label class="ds-label" for="f-status">สถานะ</label>
+      <select class="ds-select" id="f-status" name="status" multiple data-ds-combobox data-ds-search="false" data-placeholder="ทุกสถานะ">
+        <option value="review">รอตรวจ</option><option value="approved">อนุมัติแล้ว</option><option value="active">กำลังดำเนินการ</option><option value="rejected">ถูกปฏิเสธ</option><option value="closed">ปิดแล้ว</option>
+      </select>
+    </div>
+    <div class="ds-field">
+      <label class="ds-label" for="f-owner">ผู้รับผิดชอบ</label>
+      <select class="ds-select" id="f-owner" name="owner" multiple data-ds-combobox data-placeholder="ทุกคน">
+        <option>สมชาย ใจดี</option><option>วิภา สุขสันต์</option><option>ประเสริฐ ทองดี</option><option>นภา แสงทอง</option>
+      </select>
+    </div>
+    <div class="ds-field">
+      <label class="ds-label" for="f-period">วันเริ่มโครงการ</label>
+      <input class="ds-input" id="f-period" name="period" data-ds-date-range>
+    </div>
+    <div class="ds-field">
+      <span class="ds-label" id="f-budget-label">งบประมาณ (บาท)</span>
+      <div role="group" aria-labelledby="f-budget-label" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2)">
+        <input class="ds-input" name="min" type="number" min="0" placeholder="ต่ำสุด" aria-label="งบต่ำสุด">
+        <span class="ds-muted">–</span>
+        <input class="ds-input" name="max" type="number" min="0" placeholder="สูงสุด" aria-label="งบสูงสุด">
+      </div>
+    </div>
+  </form>
+  <div class="ds-dialog-footer">
+    <button class="ds-btn ds-btn-ghost" type="button" id="filter-reset">ล้างทั้งหมด</button>
+    <span class="ds-spacer"></span>
+    <button class="ds-btn" data-ds-close>ยกเลิก</button>
+    <button class="ds-btn ds-btn-primary" type="button" id="filter-apply">ใช้ตัวกรอง</button>
+  </div>
+</dialog>
+
+<script>
+  // Filter drawer -> chips above the table -> rows shown or hidden. A real page sends the same values to its API.
+  const form = document.getElementById('filter-form');
+  const chips = document.getElementById('active-filters');
+  const count = document.querySelector('#filter-btn .ds-count');
+  const label = (sel, v) => [...form.elements[sel].options].find(o => o.value === v).text;
+  const baht = n => Number(n).toLocaleString('th-TH');
+  function current() {
+    const d = new FormData(form), out = [];
+    d.getAll('status').forEach(v => out.push({ key: 'status', value: v, text: 'สถานะ: ' + label('status', v) }));
+    d.getAll('owner').forEach(v => out.push({ key: 'owner', value: v, text: v }));
+    if (d.get('period_start')) out.push({ key: 'period', text: 'เริ่ม ' + form.querySelector('#f-period').value });
+    if (d.get('min') || d.get('max')) out.push({ key: 'budget', text: 'งบ ' + (d.get('min') ? baht(d.get('min')) : '0') + ' – ' + (d.get('max') ? baht(d.get('max')) : 'ไม่จำกัด') });
+    return out;
+  }
+  function apply() {
+    const d = new FormData(form), st = d.getAll('status'), ow = d.getAll('owner');
+    const min = +d.get('min') || 0, max = +d.get('max') || Infinity, s = d.get('period_start'), e = d.get('period_end');
+    let shown = 0;
+    document.querySelectorAll('tbody tr').forEach(tr => {
+      const r = tr.dataset, ok = (!st.length || st.includes(r.status)) && (!ow.length || ow.includes(r.owner)) &&
+        +r.budget >= min && +r.budget <= max && (!s || (r.start >= s && r.start <= e));
+      tr.hidden = !ok; shown += ok;
+    });
+    const list = current();
+    chips.hidden = !list.length;
+    count.hidden = !list.length; count.textContent = list.length;
+    chips.innerHTML = '';
+    list.forEach((f, i) => {
+      const c = document.createElement('span');
+      c.className = 'ds-chip ds-datagrid-chip';
+      c.innerHTML = '<span></span><button type="button" aria-label="เอาออก">' + ds.icon('x') + '</button>';
+      c.firstChild.textContent = f.text;
+      c.lastChild.onclick = () => { remove(f); apply(); };
+      chips.appendChild(c);
+    });
+    if (list.length) {
+      const clear = document.createElement('button');
+      clear.className = 'ds-btn ds-btn-ghost ds-btn-sm'; clear.type = 'button'; clear.textContent = 'ล้างทั้งหมด';
+      clear.onclick = () => { reset(); apply(); };
+      chips.appendChild(clear);
+      const n = document.createElement('span'); n.className = 'ds-muted ds-caption'; n.textContent = 'พบ ' + shown + ' รายการ'; chips.appendChild(n);
+    }
+  }
+  function setSelect(name, values) {
+    const sel = form.elements[name];
+    [...sel.options].forEach(o => { o.selected = values.includes(o.value); });
+    sel.dispatchEvent(new Event('ds-sync'));
+  }
+  function remove(f) {
+    if (f.key === 'status' || f.key === 'owner') setSelect(f.key, new FormData(form).getAll(f.key).filter(v => v !== f.value));
+    if (f.key === 'budget') { form.elements.min.value = ''; form.elements.max.value = ''; }
+    if (f.key === 'period') clearRange();
+  }
+  function clearRange() {
+    form.querySelectorAll('input[name="period_start"], input[name="period_end"]').forEach(h => (h.value = ''));
+    form.querySelector('#f-period').value = '';
+  }
+  function reset() { setSelect('status', []); setSelect('owner', []); clearRange(); form.elements.min.value = ''; form.elements.max.value = ''; }
+  document.getElementById('filter-apply').onclick = () => { apply(); ds.close('#filters'); };
+  document.getElementById('filter-reset').onclick = () => reset();
+</script>
+</body>
+</html>
