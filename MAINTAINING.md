@@ -50,7 +50,7 @@ tag ของ release: `<plugin>-v<เวอร์ชัน>` หรือ `<cli
 
    ```bash
    git add -A && git commit -m "brandkit 1.2.0"
-   git tag brandkit-v1.2.0 && git push --follow-tags
+   git tag -a brandkit-v1.2.0 -m "brandkit 1.2.0" && git push --follow-tags   # -a: push --follow-tags sends only annotated tags
    gh release create brandkit-v1.2.0 dist/brandkit-prototype.skill dist/brandkit-plugin.zip --title "brandkit 1.2.0" --notes "<ส่วนของ CHANGELOG รุ่นนี้>"
    ```
 

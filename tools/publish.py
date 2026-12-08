@@ -171,7 +171,7 @@ def main() -> int:
     zip_dir(pdir, out / f"{a.plugin}-plugin.zip", a.plugin)
     assets.append(f"dist/{a.plugin}-plugin.zip")
     print(f"plugin {a.plugin} {version} (kit {a.kit}) · wrote {' '.join(assets)}")
-    print(f"next: git add -A && git commit -m '{a.plugin} {version}' && git tag {a.plugin}-v{version} && git push --follow-tags")
+    print(f"next: git add -A && git commit -m '{a.plugin} {version}' && git tag -a {a.plugin}-v{version} -m '{a.plugin} {version}' && git push --follow-tags")
     print(f"      gh release create {a.plugin}-v{version} {' '.join(assets)} --title '{a.plugin} {version}' --notes-file <changelog part>")
     return 0
 
