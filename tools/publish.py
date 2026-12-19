@@ -4,7 +4,7 @@
     python3 tools/publish.py <plugin> <built skill folder>  --kit KIT [--description TEXT] [--dry-run]
     python3 tools/publish.py <plugin> <built plugin folder> --kit KIT [--description TEXT] [--dry-run]
 
-    python3 tools/publish.py brandkit ../brandkit-design-system/dist/skill/brandkit-prototype --kit brandkit
+    python3 tools/publish.py brandkit ../brandkit-design-system/dist/skills/brandkit-prototype --kit brandkit
     python3 tools/publish.py task-flow ../component-repo-kit/plugins/task-flow --kit component-repo-kit
 
 A skill folder holds SKILL.md (name = folder name), VERSION and CHANGELOG.md; it goes into

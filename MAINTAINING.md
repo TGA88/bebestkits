@@ -24,10 +24,11 @@ tag ของ release: `<plugin>-v<เวอร์ชัน>` หรือ `<cli
 
 ## ตั้งค่าครั้งแรกหลัง clone
 
-ทุกอย่างที่ push ขึ้น repo นี้เป็น public ทันที จึงมีด่านตรวจคำต้องห้ามสองชั้น ต้องตั้งค่าเครื่องก่อน:
+ทุกอย่างที่ push ขึ้น repo นี้เป็น public ทันที จึงมีด่านตรวจคำต้องห้ามสองชั้นและด่านอีเมล ต้องตั้งค่าเครื่องก่อน:
 
 1. รายการคำต้องห้าม: `~/.config/bebestkits/banned.txt` (หรือ path ใน `$BEBESTKITS_BANNED`) · บรรทัดละหนึ่งคำ ไม่สนตัวพิมพ์เล็กใหญ่ · `#` คือหมายเหตุ · ใส่ชื่อบริษัท ลูกค้า โปรเจกต์ ระบบภายใน และชื่อตัวเอง · **ไฟล์นี้อยู่นอก repo เสมอ** คำต้องห้ามจะได้ไม่ถูก publish ไปด้วย
 2. เปิด hook ก่อน push: `git config core.hooksPath .githooks`
+3. อีเมลของ commit: ใช้อีเมล noreply ของ GitHub เท่านั้น (`git config user.email <id>+<user>@users.noreply.github.com` · ดู id ด้วย `gh api user --jq .id`) · ตั้งใน clone นี้ก่อน commit แรก · hook ไม่ยอม push commit ที่ใช้อีเมลอื่น และไม่ยอม push `refs/notes/*` (เครื่องมือบางตัว เช่น git-ai เขียน notes ที่มีอีเมลไว้)
 
 ด่านตรวจ (`tools/scan.py`) หาคำในรายการ · อีเมลจริง (ยกเว้นตัวอย่างอย่าง `name@…` · `@example.com`) · path ในเครื่อง (`/Users/<ชื่อ>/` …) · เจอแล้วบอกไฟล์ บรรทัด และเลขข้อ ไม่พิมพ์คำออกมา
 - `publish.py` ตรวจ skill ก่อนนำเข้า เจอแล้วไม่นำเข้า
@@ -38,11 +39,11 @@ tag ของ release: `<plugin>-v<เวอร์ชัน>` หรือ `<cli
 
 ## ออกรุ่นใหม่ของ plugin (เช่น brandkit)
 
-1. ที่ repo source: ขยับ `VERSION` เพิ่มหัวข้อใน `CHANGELOG.md` แล้ว build (brandkit: `python3 tools/check.py` ต้องไม่มี FAIL แล้ว `python3 tools/build-skill.py`)
+1. ที่ repo source: ขยับ `VERSION` เพิ่มหัวข้อใน `CHANGELOG.md` แล้ว build (brandkit: `python3 tools/check.py` ต้องไม่มี FAIL แล้ว `python3 tools/build-skill.py` · ได้ skill ที่ `dist/skills/<name>/` · ขั้นตอนทั้งหมดอยู่ใน skill ผู้ดูแล `release-brandkit` ของ repo นั้น)
 2. ที่ repo นี้:
 
    ```bash
-   python3 tools/publish.py brandkit ../brandkit-design-system/dist/skill/brandkit-prototype --kit brandkit
+   python3 tools/publish.py brandkit ../brandkit-design-system/dist/skills/brandkit-prototype --kit brandkit
    ```
 
    script แทนที่โฟลเดอร์ skill ทั้งก้อน ตั้งเวอร์ชันใน `plugin.json` ให้ตรงกับ `VERSION` (Claude Code อ่านเวอร์ชันจากที่นี่ · ใน `marketplace.json` ไม่ใส่) และทำ `dist/<skill>.skill` กับ `dist/<plugin>-plugin.zip` ไว้แนบ release · ถ้าเนื้อหาเปลี่ยนแต่เวอร์ชันไม่ขยับ script จะไม่ยอม (ผู้ใช้จะไม่ได้รุ่นใหม่)
@@ -86,7 +87,7 @@ python3 tools/publish.py <plugin> <โฟลเดอร์ plugin> --kit <kit>
 - เนื้อหาใน repo นี้เป็น public: ห้ามมีชื่อลูกค้า ข้อมูลภายใน หรือ secret · ตรวจที่ repo source ก่อน build (brandkit: `tools/check.py banned`) แล้วด่านตรวจของ repo นี้ตรวจซ้ำ · เจอคำใหม่ที่ไม่ควรหลุด ให้เพิ่มใน `banned.txt` ทันที
 - skill ต้องใช้ได้ทุกเจ้า (มาตรฐาน Agent Skills) · ส่วนที่ใช้ได้แค่ Claude Code (hooks · commands · agents) ใส่ใน plugin ได้ แต่ `install.sh` ก๊อปไปแค่ skill
 - push ขึ้น main ของ repo นี้ = แจกให้ผู้ใช้ทันที
-- commit ด้วยอีเมล noreply ของ GitHub เท่านั้น (`git config user.email <id>+<user>@users.noreply.github.com` · ดู id ด้วย `gh api user --jq .id`) · hook ไม่ยอม push commit ที่ใช้อีเมลอื่น และไม่ยอม push `refs/notes/*` (เครื่องมือบางตัว เช่น git-ai เขียน notes ที่มีอีเมลไว้)
+- commit ด้วยอีเมล noreply ของ GitHub เท่านั้น (ตั้งตามข้อ 3 ของ "ตั้งค่าครั้งแรกหลัง clone")
 
 ## ย้ายไปแจกที่อื่นภายหลัง (เช่น เว็บที่มี login)
 
