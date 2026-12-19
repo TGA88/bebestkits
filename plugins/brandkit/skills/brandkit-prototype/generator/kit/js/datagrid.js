@@ -402,6 +402,7 @@
       const tbl = this.el.table;
       tbl.id = this.id;
       tbl.setAttribute('aria-label', this.cfg.label || this.t.search);
+      if (this.cfg.selectable) tbl.setAttribute('aria-multiselectable', 'true');  // rows carry aria-selected
       this.el.tip.id = this.id + '-tip';
       this.el.size.innerHTML = this.cfg.pageSizes.map(n => '<option>' + n + '</option>').join('');
       this.el.size.value = this.pageSize;

@@ -544,7 +544,7 @@
   --color-surface-selected: var(--creation-primary-pressed-container);
   --color-on-surface-selected: var(--creation-primary-pressed-base);
   --color-border: var(--main-outline-lighter-gray);
-  --color-border-strong: var(--main-outline-gray);
+  --color-border-strong: var(--main-base-light);
   --color-tooltip: var(--main-base-dark);
   --color-on-tooltip: var(--main-base-white);
   --color-scrim: var(--main-base-darker);

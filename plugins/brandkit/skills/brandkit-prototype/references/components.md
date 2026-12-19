@@ -5,6 +5,7 @@ Copy a block and change the content. Classes are `ds-*`; behaviour comes from `d
 once ds.js is loaded. A page needs theme.css, ds.css and ds.js in <head> (see the templates).
 Each section starts with the names other design systems use for its components (Also called), so
 search this file for the name you know (accordion, modal, snackbar, treegrid…) before making your own.
+Keys, ARIA and focus of each interactive component: behaviour.md.
 
 ## Contents
 
@@ -343,7 +344,7 @@ Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have paren
 **Also called:** Tabs (every system, APG), tab bar · `.ds-segmented`: segmented control, segmented button (Material), content switcher (Carbon), Segmented (Ant Design), radio button group (Bootstrap)
 
 ```html
-<div class="ds-tabs" data-ds-tabs>
+<div class="ds-tabs" data-ds-tabs aria-label="รายละเอียดโครงการ">
   <button class="ds-tab" aria-controls="tab-1" aria-selected="true">ข้อมูลทั่วไป</button>
   <button class="ds-tab" aria-controls="tab-2">งบประมาณ <span class="ds-count">2</span></button>
   <button class="ds-tab" aria-controls="tab-3">ประวัติ</button>
@@ -351,7 +352,7 @@ Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have paren
 <div class="ds-tab-panel" id="tab-1">เนื้อหาแท็บข้อมูลทั่วไป (ลูกศรซ้าย/ขวาเปลี่ยนแท็บได้)</div>
 <div class="ds-tab-panel" id="tab-2">เนื้อหาแท็บงบประมาณ</div>
 <div class="ds-tab-panel" id="tab-3">เนื้อหาแท็บประวัติ</div>
-<div class="ds-segmented" data-ds-segmented style="margin-top: var(--space-4)">
+<div class="ds-segmented" data-ds-segmented role="group" aria-label="มุมมอง" style="margin-top: var(--space-4)">
   <button aria-pressed="true">ตาราง</button><button aria-pressed="false">การ์ด</button><button aria-pressed="false">ปฏิทิน</button>
 </div>
 ```
@@ -393,9 +394,9 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
 <button class="ds-btn" data-ds-open="#dlg-drawer">เปิด drawer</button>
 <button class="ds-btn ds-btn-danger-outline" onclick="ds.confirm({title: 'ลบโครงการ?', message: 'ลบแล้วกู้คืนไม่ได้', ok: 'ลบ', danger: true}).then(ok => ok && ds.toast('ลบแล้ว', {type: 'success'}))">ds.confirm()</button>
 
-<dialog class="ds-dialog" id="dlg-form">
+<dialog class="ds-dialog" id="dlg-form" aria-labelledby="dlg-form-title">
   <div class="ds-dialog-header">
-    <h2 class="ds-dialog-title">เพิ่มสมาชิก</h2>
+    <h2 class="ds-dialog-title" id="dlg-form-title">เพิ่มสมาชิก</h2>
     <button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" data-ds-close aria-label="ปิด"><i data-ds-icon="x"></i></button>
   </div>
   <div class="ds-dialog-body ds-stack-md">
@@ -408,9 +409,9 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
   </div>
 </dialog>
 
-<dialog class="ds-dialog ds-drawer" id="dlg-drawer">
+<dialog class="ds-dialog ds-drawer" id="dlg-drawer" aria-labelledby="dlg-drawer-title">
   <div class="ds-dialog-header">
-    <h2 class="ds-dialog-title">ตัวกรอง</h2>
+    <h2 class="ds-dialog-title" id="dlg-drawer-title">ตัวกรอง</h2>
     <button class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" data-ds-close aria-label="ปิด"><i data-ds-icon="x"></i></button>
   </div>
   <div class="ds-dialog-body ds-stack-md">

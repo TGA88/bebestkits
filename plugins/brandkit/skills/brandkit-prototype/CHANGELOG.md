@@ -3,6 +3,56 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.4.0 — 2026-12-19
+
+- High contrast: `ds.css` has a `@media (forced-colors: active)` block for Windows Contrast themes.
+  It redraws what was drawn with shadows or fills alone in system colors:
+  - card and panel edges, row lines and focus rings on fields;
+  - selected rows in tables and tree tables, pressed segments and chips, the current tab, page and step;
+  - the switch, badges, counts, progress bars and the spinner.
+  Selected, current and pressed things use Highlight. Native checkboxes and radios already follow the theme.
+- Status is never color alone:
+  - `check_page.py` warns about a badge, count or chip with no text and no `aria-label`.
+  - `SKILL.md` asks for words next to every status.
+- Behaviour: new `references/behaviour.md` says what each interactive component does with keys,
+  ARIA and focus (following WAI-ARIA APG), what the page has to add, and the gaps the kit still has.
+  `SKILL.md` asks you to read it before describing keyboard or screen-reader support.
+- Fixes in `ds.js`, so the code matches that file:
+  - Menus (`data-ds-menu`) follow the APG menu button:
+    - the kit adds `role="menu"` / `"menuitem"`, `aria-haspopup`, `aria-expanded` and `aria-controls`;
+    - focus goes to the first item; ↑ ↓ Home End move;
+    - Tab or Esc closes the menu, and Esc or choosing an item brings focus back to the button.
+  - Esc in a menu inside a dialog now closes only the menu, not the dialog too.
+  - Tabs: Home and End select the first or last tab, and each panel is labelled by its tab.
+  - `ds.confirm()`:
+    - is an `alertdialog`, named by its title and described by its message;
+    - with `danger: true` it starts on Cancel instead of the destructive button.
+  - `ds.result()` is named and described the same way.
+  - Toggles:
+    - the theme toggle has `aria-pressed` from the start;
+    - the side menu toggle has `aria-expanded`;
+    - Esc closes the side menu drawer.
+  - A kit trigger with `aria-disabled="true"`, or a `.is-loading` button, does nothing, from the mouse or the keyboard.
+  - The data grid sets `aria-multiselectable` when rows can be selected.
+  - A tooltip with `data-ds-tooltip-pos="bottom"` now also opens below on keyboard focus.
+- Catalog markup:
+  - the dialog and drawer have `aria-labelledby`;
+  - the segmented control is a labelled group;
+  - the tab list has a label.
+- Brand colors: the reference and sample brands now pass every contrast check, in light and dark.
+  Only the lightness changes; hue and chroma are kept.
+  - Reference:
+    - secondary #22AB67 → #00844C, so the button label reaches 4.5:1;
+    - text on light primary, success, warning and info backgrounds is darker:
+      #005ABE, #007C15, #8E6900, #0073AD;
+    - input borders #A6B0BF → #8A94A3.
+  - Sample: input borders use gray 500.
+  - Pages using these brands get the new colors after `scripts/update_project.py`.
+- Existing pages keep working. Run `scripts/update_project.py` to get the new `ds.css` and `ds.js`.
+- Not tested with an eval round: the skill eval round (STDR-SKILL-004) was skipped for this release
+  with the maintainer's permission (TGA88, 19/12/2569). It is tested instead on a prototype of real
+  work. This is the second release in a row without an eval round, so the next release runs one.
+
 ## 1.3.0 — 2026-12-19
 
 - Tree table: `<table class="ds-table ds-tree-table" data-ds-tree>` with `aria-level` on each row

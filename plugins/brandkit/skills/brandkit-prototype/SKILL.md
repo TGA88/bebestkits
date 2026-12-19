@@ -73,7 +73,10 @@ sections you need) and copy its markup. Each section has an **Also called** line
 other design systems use (accordion, modal, snackbar, combobox, treegrid, master-detail…): search
 the file for the name you have in mind before deciding the kit has no such component. Use `references/tokens.md` when you need a custom style,
 and `references/js-api.md` for scripted behaviour (`ds.toast`, `ds.confirm`, `ds.chart`,
-`ds.datagrid`…).
+`ds.datagrid`…). `references/behaviour.md` says what each interactive component does with keys,
+ARIA and focus, what the page must add (a dialog's `aria-labelledby`, a field's error text), and
+the gaps the kit still has: read it before you describe keyboard or screen-reader support in the
+hand-over, and never claim more than it says.
 
 Guidelines, and why they matter:
 
@@ -117,6 +120,10 @@ Guidelines, and why they matter:
     `ds.confirm({danger: true})` before deleting.
   - A number next to a label: `.ds-count` is red and means "needs attention" (unread, errors).
     A plain count, such as cards in a column or rows behind a tab, is `.ds-count ds-count-neutral`.
+- **Status is never color alone.** A badge, count or chip has words (or an `aria-label` when it
+  shows only an icon), an invalid field has an error text, a selected row has its checkbox ticked.
+  People who can't tell colors apart, or who use a high-contrast theme, don't see the color; the
+  kit redraws its parts for high contrast, but it can't add words you left out.
 - **Every check tells the user what to fix**, under the field, and goes away once it is fixed.
   Give each required field its own message, a checkbox too ("ติ๊กยอมรับเงื่อนไขก่อนส่ง"), not one
   generic "please check the data".
@@ -173,8 +180,8 @@ python3 <skill>/scripts/check_page.py approvals.html
 ```
 
 It reports unknown `ds-*` classes, unknown icons, undefined `var(--…)` tokens, raw colors and px
-font sizes, broken chart / grid JSON and missing kit files, and runs the same checks on a linked
-`brandkit/ext.css`. Fix everything it reports as an error.
+font sizes, badges / counts / chips with no text, broken chart / grid JSON and missing kit files,
+and runs the same checks on a linked `brandkit/ext.css`. Fix everything it reports as an error.
 
 If a browser tool is available, look at the page (`python3 -m http.server` in the project folder,
 then open `http://127.0.0.1:8000/approvals.html`); try it in dark mode
@@ -222,6 +229,7 @@ Read `references/review.md` for how to write good items, the folder layout and t
 | `references/components.md` | building any screen: markup for every component, with notes |
 | `references/tokens.md` | writing a custom style: every semantic token and what it is for |
 | `references/js-api.md` | scripting: data attributes and functions of each JS module, DataGrid and chart config |
+| `references/behaviour.md` | keys, ARIA and focus of each interactive component, what the page must add, and the known gaps |
 | `references/brands.md` | making a new brand: the brand.md format and how the shades are calculated |
 | `references/custom-components.md` | the kit has no component for what the screen needs (step 4 of the ladder) |
 | `references/review.md` | making a review round or reading the feedback (step 6) |

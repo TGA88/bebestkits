@@ -7,7 +7,8 @@ Errors (fix them): kit files not linked or missing, ds-* classes that the kit do
 unknown icon names, var(--…) tokens that do not exist, broken JSON in data-ds-chart /
 data-ds-datagrid, no <html lang>.
 Warnings (fix unless there is a reason): raw colors (#hex, rgb(), hsl()) or px font sizes in
-styles, which do not follow the brand or dark mode.
+styles, which do not follow the brand or dark mode; a badge, count or chip with no text and no
+aria-label, whose status would be shown by color alone (high contrast mode drops the color).
 Your own components (references/custom-components.md): classes start with x- and live in a linked
 brandkit/ext.css (or the page's <style>). The same checks run on ext.css: tokens must exist,
 no raw colors or px font sizes, and no new ds-* classes (ds- belongs to the kit).
@@ -50,6 +51,23 @@ def check_styles(text: str, where, warnings: list) -> None:
         warnings.append(f"{where(m.start())}: raw color '{m.group(0)}' (use a --color-* token)")
     for m in re.finditer(r"font(-size)?\s*:[^;\"]*\b\d+px", text):
         warnings.append(f"{where(m.start())}: px font size (use a --font-* token)")
+
+
+STATUS = {"ds-badge", "ds-count", "ds-chip"}
+
+
+def check_status_text(html: str, warnings: list) -> None:
+    """A status shown by color alone: a badge / count / chip with no text and no aria-label.
+    Elements with hidden are skipped (ds.js or the page fills them in later), and so is markup built in JS."""
+    for m in re.finditer(r'<(span|b|strong|i|div|a|button|li)\b([^>]*)\bclass="([^"]*)"([^>]*)>(.*?)</\1>', html, re.S):
+        tag, attrs, cls, content = m.group(1), m.group(2) + m.group(4), m.group(3).split(), m.group(5)
+        if not STATUS & set(cls) or re.search(r"\bhidden\b|aria-label=|title=", attrs):
+            continue
+        if re.search(r"['`+]|\$\{", content):
+            continue  # built in a script
+        if not re.sub(r"<[^>]*>|&nbsp;|\s", "", content):
+            warnings.append(f"line {line_of(html, m.start())}: <{tag} class=\"{m.group(3)}\"> has no text — "
+                            "a status needs words (or an aria-label on an icon), not color alone")
 
 
 def check(page: Path) -> tuple:
@@ -126,6 +144,8 @@ def check(page: Path) -> tuple:
         check_styles(s, lambda pos, start=start: f"line {line_of(html, start + pos)}", warnings)
     for path, text in ext:
         check_styles(text, lambda pos, path=path, text=text: f"{path.name} line {line_of(text, pos)}", warnings)
+
+    check_status_text(html, warnings)
 
     # JSON configs
     for attr in ["data-ds-chart", "data-ds-datagrid"]:

@@ -327,12 +327,15 @@
 
   // ======================= result dialog =======================
   const RESULT_ICON = { success: 'check', error: 'x', warning: 'alert' };
+  let resultSeq = 0;
   function result(opts) {
     const o = Object.assign({ type: 'success', title: '', message: '', ok: T('ตกลง', 'OK') }, opts || {});
-    const d = document.createElement('dialog');
+    const d = document.createElement('dialog'), id = 'ds-result-' + (++resultSeq);
     d.className = 'ds-dialog ds-dialog-sm';
+    d.setAttribute('aria-labelledby', id + '-title');
+    if (o.message) d.setAttribute('aria-describedby', id + '-msg');
     d.innerHTML = '<div class="ds-result ds-result-' + esc(o.type) + '"><div class="ds-result-icon">' + ds.icon(RESULT_ICON[o.type] || 'info') + '</div>' +
-      '<h2 class="ds-result-title">' + esc(o.title) + '</h2>' + (o.message ? '<p class="ds-result-message">' + esc(o.message) + '</p>' : '') +
+      '<h2 class="ds-result-title" id="' + id + '-title">' + esc(o.title) + '</h2>' + (o.message ? '<p class="ds-result-message" id="' + id + '-msg">' + esc(o.message) + '</p>' : '') +
       '</div><div class="ds-dialog-footer"><button class="ds-btn ' + (o.type === 'error' ? 'ds-btn-danger' : 'ds-btn-primary') + '" value="ok">' + esc(o.ok) + '</button></div>';
     document.body.appendChild(d);
     return new Promise(resolve => {

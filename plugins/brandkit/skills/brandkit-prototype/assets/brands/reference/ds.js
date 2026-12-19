@@ -6,8 +6,10 @@
    data-ds-icon="search"            <i data-ds-icon="search"></i> becomes an inline SVG icon
    data-ds-sidebar-toggle           button that collapses the side menu (drawer on small screens)
    data-ds-theme-toggle             button that switches light / dark (remembered in localStorage)
-   data-ds-tabs                     container of .ds-tab buttons (aria-controls="panel-id")
-   data-ds-menu / data-ds-popover   button inside .ds-dropdown that opens its .ds-menu / .ds-popover
+   data-ds-tabs                     container of .ds-tab buttons (aria-controls="panel-id"); ← → Home End
+   data-ds-menu / data-ds-popover   button inside .ds-dropdown that opens its .ds-menu / .ds-popover;
+                                    a menu gets role="menu" / "menuitem", focus goes to its first item,
+                                    ↑ ↓ Home End move, Tab or Esc closes, focus comes back to the button
    data-ds-open="#dialog-id"        button that opens a <dialog class="ds-dialog">
    data-ds-close                    button inside a dialog that closes it
    data-ds-toast="message"          button that shows a toast (data-ds-toast-type="success|error|warning|info")
@@ -15,6 +17,8 @@
    data-ds-segmented                .ds-segmented group: one pressed button at a time
    data-ds-select-all               checkbox in a table header that checks every row checkbox
    data-ds-sort                     on a .ds-table: click a th[aria-sort] to sort that column
+   A trigger with aria-disabled="true" or class is-loading does nothing (keyboard included).
+   Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
    And a small API: ds.toast(msg, {type, title, timeout}), ds.confirm({title, message, ok, cancel,
    danger}) -> Promise<boolean>, ds.open(sel), ds.close(sel), ds.setTheme('dark'|'light'),
@@ -94,6 +98,7 @@
     });
   }
 
+  let seq = 0;  // ids for elements the kit builds
   const $ = (sel, root) => typeof sel === 'string' ? (root || document).querySelector(sel) : sel;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -157,6 +162,12 @@
     try { t = localStorage.getItem('ds-theme'); } catch (e) { /* storage off */ }
     if (t) setTheme(t);
   }
+  // toggles say their state from the start: theme pressed = dark, side menu expanded or not
+  function initToggles(root) {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    root.querySelectorAll('[data-ds-theme-toggle]').forEach(b => b.setAttribute('aria-pressed', String(dark)));
+    syncSidebar();
+  }
 
   // ---- dialogs
   function open(sel) {
@@ -171,10 +182,13 @@
   }
   function confirm(opts) {
     const o = Object.assign({ title: 'ยืนยัน', message: '', ok: 'ยืนยัน', cancel: 'ยกเลิก', danger: false }, opts || {});
-    const d = document.createElement('dialog');
+    const d = document.createElement('dialog'), id = 'ds-confirm-' + (++seq);
     d.className = 'ds-dialog ds-dialog-sm';
-    d.innerHTML = '<div class="ds-dialog-header"><h2 class="ds-dialog-title">' + esc(o.title) + '</h2></div>' +
-      '<div class="ds-dialog-body">' + esc(o.message) + '</div>' +
+    d.setAttribute('role', 'alertdialog');
+    d.setAttribute('aria-labelledby', id + '-title');
+    if (o.message) d.setAttribute('aria-describedby', id + '-msg');
+    d.innerHTML = '<div class="ds-dialog-header"><h2 class="ds-dialog-title" id="' + id + '-title">' + esc(o.title) + '</h2></div>' +
+      '<div class="ds-dialog-body" id="' + id + '-msg">' + esc(o.message) + '</div>' +
       '<div class="ds-dialog-footer"><button class="ds-btn" value="cancel">' + esc(o.cancel) + '</button>' +
       '<button class="ds-btn ' + (o.danger ? 'ds-btn-danger' : 'ds-btn-primary') + '" value="ok">' + esc(o.ok) + '</button></div>';
     document.body.appendChild(d);
@@ -185,7 +199,8 @@
       });
       d.addEventListener('close', () => { resolve(d.returnValue === 'ok'); d.remove(); });
       d.showModal();
-      d.querySelector('[value="ok"]').focus();
+      // APG alertdialog: start on the least destructive button, so Enter cannot delete by accident
+      d.querySelector(o.danger ? '[value="cancel"]' : '[value="ok"]').focus();
     });
   }
 
@@ -259,8 +274,9 @@
       const tabs = [...list.querySelectorAll('.ds-tab')];
       tabs.forEach(t => {
         t.setAttribute('role', 'tab');
+        if (!t.id) t.id = 'ds-tab-' + (++seq);
         const p = t.getAttribute('aria-controls') && document.getElementById(t.getAttribute('aria-controls'));
-        if (p) p.setAttribute('role', 'tabpanel');
+        if (p) { p.setAttribute('role', 'tabpanel'); if (!p.hasAttribute('aria-labelledby')) p.setAttribute('aria-labelledby', t.id); }
       });
       selectTab(tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0]);
     });
@@ -279,10 +295,17 @@
       if (!shell.querySelector('.ds-scrim')) {
         const s = document.createElement('div');
         s.className = 'ds-scrim';
-        s.onclick = () => shell.classList.remove('is-open');
+        s.onclick = () => { shell.classList.remove('is-open'); syncSidebar(); };
         shell.appendChild(s);
       }
     } else shell.classList.toggle('is-collapsed');
+    syncSidebar();
+  }
+  function syncSidebar() {
+    const shell = document.querySelector('.ds-shell');
+    if (!shell) return;
+    const open = narrow() ? shell.classList.contains('is-open') : !shell.classList.contains('is-collapsed');
+    document.querySelectorAll('[data-ds-sidebar-toggle]').forEach(b => b.setAttribute('aria-expanded', String(open)));
   }
 
   // ---- table sort (text or number, by the cell's text or data-sort value)
@@ -303,18 +326,38 @@
   }
 
   // ---- dropdowns (menu or popover)
+  // WAI-ARIA APG menu button: role="menu" with menuitems that only the arrow keys reach
+  const menuItems = m => [...m.querySelectorAll('.ds-menu-item')].filter(i => !i.disabled && i.getAttribute('aria-disabled') !== 'true' && !i.hidden);
+  function initDropdowns(root) {
+    root.querySelectorAll('.ds-dropdown').forEach(d => {
+      const trig = d.querySelector('[data-ds-menu], [data-ds-popover]');
+      const panel = d.querySelector(':scope > .ds-menu, :scope > .ds-popover');
+      if (!trig || !panel) return;
+      if (!trig.hasAttribute('aria-expanded')) trig.setAttribute('aria-expanded', 'false');
+      if (!panel.id) panel.id = 'ds-panel-' + (++seq);
+      trig.setAttribute('aria-controls', panel.id);
+      if (trig.hasAttribute('data-ds-menu') && panel.classList.contains('ds-menu')) {
+        if (!trig.hasAttribute('aria-haspopup')) trig.setAttribute('aria-haspopup', 'menu');
+        if (!panel.hasAttribute('role')) panel.setAttribute('role', 'menu');
+        panel.querySelectorAll('.ds-menu-item').forEach(i => { if (!i.hasAttribute('role')) i.setAttribute('role', 'menuitem'); i.tabIndex = -1; });
+        panel.querySelectorAll('.ds-menu-divider').forEach(i => i.setAttribute('role', 'separator'));
+      }
+    });
+  }
   function openDropdown(d, trigger) {
     const panel = d.querySelector(':scope > .ds-menu, :scope > .ds-popover');
     d.classList.add('is-open');
     trigger.setAttribute('aria-expanded', 'true');
     if (panel) openFloat(panel, trigger, { align: panel.classList.contains('ds-menu-end') ? 'end' : 'start' });
+    if (panel && panel.getAttribute('role') === 'menu') { const first = menuItems(panel)[0]; if (first) first.focus(); }
   }
-  function closeDropdown(d) {
+  function closeDropdown(d, refocus) {
     const panel = d.querySelector(':scope > .ds-menu, :scope > .ds-popover');
     d.classList.remove('is-open');
     const trig = d.querySelector('[data-ds-menu], [data-ds-popover]');
     if (trig) trig.setAttribute('aria-expanded', 'false');
     if (panel) closeFloat(panel);
+    if (refocus && trig) trig.focus();
   }
 
   // ---- one click handler for everything
@@ -322,6 +365,7 @@
     const t = e.target;
     const q = s => t.closest(s);
     let el;
+    if (q('[aria-disabled="true"], .is-loading')) return;  // looks disabled, so it does nothing
     if ((el = q('[data-ds-sidebar-toggle]'))) toggleSidebar();
     if ((el = q('[data-ds-theme-toggle]'))) setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
     if ((el = q('[data-ds-tabs] .ds-tab'))) selectTab(el);
@@ -341,8 +385,9 @@
     // dropdown menus and popovers
     const trigger = q('[data-ds-menu], [data-ds-popover]');
     document.querySelectorAll('.ds-dropdown.is-open').forEach(d => {
-      const inside = t.closest('.ds-dropdown') === d && !q('.ds-menu-item');
-      if ((!trigger || d !== trigger.closest('.ds-dropdown')) && !inside) closeDropdown(d);
+      const item = q('.ds-menu-item');
+      const inside = t.closest('.ds-dropdown') === d && !item;
+      if ((!trigger || d !== trigger.closest('.ds-dropdown')) && !inside) closeDropdown(d, item && d.contains(item));
     });
     if (trigger) {
       const d = trigger.closest('.ds-dropdown');
@@ -364,18 +409,49 @@
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') document.querySelectorAll('.ds-dropdown.is-open').forEach(closeDropdown);
-    const tab = e.target.closest && e.target.closest('[data-ds-tabs] .ds-tab');
-    if (tab && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    const at = s => e.target.closest && e.target.closest(s);
+    if (e.key === 'Escape') {
+      const open = [...document.querySelectorAll('.ds-dropdown.is-open')];
+      if (open.length) {
+        // close the menu only, not the dialog around it; focus goes back to the button if it was inside
+        e.preventDefault();
+        e.stopPropagation();
+        open.forEach(d => closeDropdown(d, d.contains(document.activeElement)));
+        return;
+      }
+      const shell = document.querySelector('.ds-shell.is-open');
+      if (shell && narrow()) {
+        shell.classList.remove('is-open');
+        syncSidebar();
+        const b = document.querySelector('[data-ds-sidebar-toggle]');
+        if (b && shell.contains(document.activeElement)) b.focus();
+      }
+    }
+    const menu = at('.ds-dropdown.is-open > [role="menu"]');
+    if (menu) {
+      const items = menuItems(menu), i = items.indexOf(document.activeElement);
+      const go = n => { e.preventDefault(); if (items.length) items[(n + items.length) % items.length].focus(); };
+      if (e.key === 'ArrowDown') go(i + 1);
+      else if (e.key === 'ArrowUp') go(i - 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(items.length - 1);
+      else if (e.key === 'Tab') closeDropdown(menu.parentNode);
+    }
+    const tab = at('[data-ds-tabs] .ds-tab');
+    const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
+    if (tab && e.key in keys) {
+      e.preventDefault();
       const tabs = [...tab.closest('[data-ds-tabs]').querySelectorAll('.ds-tab')];
-      const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+      const k = keys[e.key];
+      const next = k === 'first' ? tabs[0] : k === 'last' ? tabs[tabs.length - 1]
+        : tabs[(tabs.indexOf(tab) + k + tabs.length) % tabs.length];
       selectTab(next);
       next.focus();
     }
   });
 
   // other kit files register enhancers here: ds._enhancers.push(root => …)
-  const enhancers = [renderIcons, initTabs];
+  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles];
   function init(root) { enhancers.forEach(fn => fn(root || document)); }
   initTheme();
   window.ds = { toast, confirm, open, close, setTheme, busy, icon, icons: Object.keys(ICONS), init, renderIcons,
@@ -715,12 +791,15 @@
 
   // ======================= result dialog =======================
   const RESULT_ICON = { success: 'check', error: 'x', warning: 'alert' };
+  let resultSeq = 0;
   function result(opts) {
     const o = Object.assign({ type: 'success', title: '', message: '', ok: T('ตกลง', 'OK') }, opts || {});
-    const d = document.createElement('dialog');
+    const d = document.createElement('dialog'), id = 'ds-result-' + (++resultSeq);
     d.className = 'ds-dialog ds-dialog-sm';
+    d.setAttribute('aria-labelledby', id + '-title');
+    if (o.message) d.setAttribute('aria-describedby', id + '-msg');
     d.innerHTML = '<div class="ds-result ds-result-' + esc(o.type) + '"><div class="ds-result-icon">' + ds.icon(RESULT_ICON[o.type] || 'info') + '</div>' +
-      '<h2 class="ds-result-title">' + esc(o.title) + '</h2>' + (o.message ? '<p class="ds-result-message">' + esc(o.message) + '</p>' : '') +
+      '<h2 class="ds-result-title" id="' + id + '-title">' + esc(o.title) + '</h2>' + (o.message ? '<p class="ds-result-message" id="' + id + '-msg">' + esc(o.message) + '</p>' : '') +
       '</div><div class="ds-dialog-footer"><button class="ds-btn ' + (o.type === 'error' ? 'ds-btn-danger' : 'ds-btn-primary') + '" value="ok">' + esc(o.ok) + '</button></div>';
     document.body.appendChild(d);
     return new Promise(resolve => {
@@ -1790,6 +1869,7 @@
       const tbl = this.el.table;
       tbl.id = this.id;
       tbl.setAttribute('aria-label', this.cfg.label || this.t.search);
+      if (this.cfg.selectable) tbl.setAttribute('aria-multiselectable', 'true');  // rows carry aria-selected
       this.el.tip.id = this.id + '-tip';
       this.el.size.innerHTML = this.cfg.pageSizes.map(n => '<option>' + n + '</option>').join('');
       this.el.size.value = this.pageSize;

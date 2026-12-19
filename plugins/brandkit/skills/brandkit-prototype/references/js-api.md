@@ -12,8 +12,10 @@ Brandkit behaviors — plain JS, no dependencies, works from a <script> tag (als
   data-ds-icon="search"            <i data-ds-icon="search"></i> becomes an inline SVG icon
   data-ds-sidebar-toggle           button that collapses the side menu (drawer on small screens)
   data-ds-theme-toggle             button that switches light / dark (remembered in localStorage)
-  data-ds-tabs                     container of .ds-tab buttons (aria-controls="panel-id")
-  data-ds-menu / data-ds-popover   button inside .ds-dropdown that opens its .ds-menu / .ds-popover
+  data-ds-tabs                     container of .ds-tab buttons (aria-controls="panel-id"); ← → Home End
+  data-ds-menu / data-ds-popover   button inside .ds-dropdown that opens its .ds-menu / .ds-popover;
+                                   a menu gets role="menu" / "menuitem", focus goes to its first item,
+                                   ↑ ↓ Home End move, Tab or Esc closes, focus comes back to the button
   data-ds-open="#dialog-id"        button that opens a <dialog class="ds-dialog">
   data-ds-close                    button inside a dialog that closes it
   data-ds-toast="message"          button that shows a toast (data-ds-toast-type="success|error|warning|info")
@@ -21,6 +23,8 @@ Brandkit behaviors — plain JS, no dependencies, works from a <script> tag (als
   data-ds-segmented                .ds-segmented group: one pressed button at a time
   data-ds-select-all               checkbox in a table header that checks every row checkbox
   data-ds-sort                     on a .ds-table: click a th[aria-sort] to sort that column
+  A trigger with aria-disabled="true" or class is-loading does nothing (keyboard included).
+  Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
   And a small API: ds.toast(msg, {type, title, timeout}), ds.confirm({title, message, ok, cancel,
   danger}) -> Promise<boolean>, ds.open(sel), ds.close(sel), ds.setTheme('dark'|'light'),
