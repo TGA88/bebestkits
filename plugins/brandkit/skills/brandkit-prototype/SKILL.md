@@ -69,7 +69,9 @@ components.md). The content is then centered.
 ### 3. Build the screen
 
 Look up each component in `references/components.md` (it has a table of contents; read only the
-sections you need) and copy its markup. Use `references/tokens.md` when you need a custom style,
+sections you need) and copy its markup. Each section has an **Also called** line with the names
+other design systems use (accordion, modal, snackbar, combobox, treegrid, master-detail…): search
+the file for the name you have in mind before deciding the kit has no such component. Use `references/tokens.md` when you need a custom style,
 and `references/js-api.md` for scripted behaviour (`ds.toast`, `ds.confirm`, `ds.chart`,
 `ds.datagrid`…).
 
@@ -98,6 +100,10 @@ Guidelines, and why they matter:
   enough rows to show paging and sorting. Numbers right-aligned (`is-num`).
 - **Pick the right component:**
   - Read-only list: `.ds-table`. Editing many rows in place: DataGrid (`data-ds-datagrid`).
+  - Rows with parents and children (2–3 levels, such as department → project → item): tree table
+    (`data-ds-tree`), collapsed at the top level, with expand / collapse all, never a flat table.
+    Going through items one by one beside the list: split view (`data-ds-split`). A long list that
+    scrolls with the page: `.ds-table-wrap.is-sticky`.
   - Long option lists, or several choices: `<select data-ds-combobox>` (`multiple`). 2–4 choices
     that need explaining: radio cards. On/off: switch.
   - One date: `data-ds-date`. A period: `data-ds-date-range` (presets on for reports and filters,
@@ -105,6 +111,8 @@ Guidelines, and why they matter:
   - Many filters: a drawer (`.ds-dialog.ds-drawer`) plus chips above the table. One or two: chips
     in the table toolbar.
   - Long create flows: wizard (`data-ds-wizard`). Short ones: a dialog.
+  - A long form or detail page in parts that open and close: accordion (`.ds-accordion` of
+    `<details class="ds-collapse">`). One part to show or hide: `<details class="ds-collapse">`.
   - After a submit: `ds.result(...)` for the big moment, `ds.toast(...)` for small confirmations,
     `ds.confirm({danger: true})` before deleting.
   - A number next to a label: `.ds-count` is red and means "needs attention" (unread, errors).

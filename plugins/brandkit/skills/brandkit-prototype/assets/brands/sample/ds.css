@@ -7,9 +7,9 @@
    read CSS variables. Link the dist copy, not this file.
 
    Contents: base · text · layout (shell, page, grid, stack) · card · button · form · badge,
-   chip · alert · table · tabs · menu · dialog, drawer · toast · tooltip · breadcrumb ·
+   chip · alert · table · tree table · split view · tabs · menu · dialog, drawer · toast · tooltip · breadcrumb ·
    pagination · steps · stat · avatar · progress, spinner · empty · divider · floating panels ·
-   combobox · date picker · upload · collapse · popover · result · counter · wizard · chart */
+   combobox · date picker · upload · accordion, collapse · popover · result · counter · wizard · chart */
 
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -285,6 +285,49 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
 .ds-table-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-inline);
   padding: var(--space-3) var(--space-card-sm); color: var(--color-muted); font: var(--font-caption); box-shadow: inset 0 1px 0 var(--color-border); }
 
+/* sticky header against the page (not a scrolling box): <div class="ds-table-wrap is-sticky">
+   overflow: clip keeps the rounded corners without making a scroll container, so th sticks under the
+   top bar. A table wider than the screen needs .is-scroll instead (its header sticks inside the box).
+   No box between the table and the page may scroll or hide overflow (cards are handled below). */
+.ds-table-wrap.is-sticky { overflow: clip; }
+.ds-card:has(.ds-table-wrap.is-sticky) { overflow: clip; } /* a card's overflow: hidden would hold the header inside the card */
+.ds-shell .ds-table-wrap.is-sticky .ds-table th { top: var(--layout-topbar); }
+
+/* ---------- tree table: <table class="ds-table ds-tree-table" data-ds-tree> with aria-level on rows ----------
+   tree.js adds role="treegrid", aria-expanded, .ds-tree-toggle / .ds-tree-spacer and .ds-tree-count. */
+.ds-tree-table tbody tr[aria-level="2"] > :first-child { padding-left: calc(var(--space-cell-x) + var(--space-6)); }
+.ds-tree-table tbody tr[aria-level="3"] > :first-child { padding-left: calc(var(--space-cell-x) + var(--space-6) * 2); }
+.ds-tree-table tbody tr[aria-level="4"] > :first-child { padding-left: calc(var(--space-cell-x) + var(--space-6) * 3); }
+.ds-tree-toggle, .ds-tree-spacer { display: inline-grid; place-items: center; width: var(--icon-md); height: var(--icon-md);
+  margin-right: var(--space-1-5); vertical-align: middle; }
+.ds-tree-toggle { border-radius: var(--radius-sm); color: var(--color-muted); cursor: pointer; }
+.ds-tree-toggle:hover { background: var(--color-surface-hover); color: var(--color-body); }
+.ds-tree-toggle svg { transition: transform 0.15s; }
+.ds-tree-table tr[aria-expanded="true"] .ds-tree-toggle svg { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .ds-tree-toggle svg { transition: none; } }
+.ds-tree-count { margin-left: var(--space-2); vertical-align: 1px; }
+.ds-tree-table tbody tr[aria-expanded] > :first-child { font-weight: 600; }
+.ds-tree-table tbody tr.is-path td { color: var(--color-muted); }
+.ds-tree-table tbody tr:focus-visible td, .ds-tree-table td:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-focus); }
+.ds-tree-table td:focus-visible { position: relative; }
+
+/* ---------- split view: <div class="ds-split" data-ds-split> list beside detail ----------
+   Under --breakpoint-lg one shows at a time: the list, or the detail after a pick (.is-detail). */
+.ds-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4); align-items: start; }
+.ds-split-list, .ds-split-detail { min-width: 0; }
+.ds-split-detail { position: sticky; top: var(--space-4); max-height: calc(100vh - var(--space-4) * 2); overflow: auto; }
+.ds-shell .ds-split-detail { top: calc(var(--layout-topbar) + var(--space-4)); max-height: calc(100vh - var(--layout-topbar) - var(--space-4) * 2); }
+.ds-split-detail:focus { outline: none; }
+.ds-split [data-ds-split-select] { cursor: pointer; }
+.ds-table tbody tr[aria-current="true"] td { background: var(--color-surface-selected); color: var(--color-on-surface-selected); }
+.ds-split-back { display: none; }
+@media (max-width: 1023px) {
+  .ds-split { grid-template-columns: minmax(0, 1fr); }
+  .ds-split.is-detail > .ds-split-list, .ds-split:not(.is-detail) > .ds-split-detail { display: none; }
+  .ds-split-detail, .ds-shell .ds-split-detail { position: static; max-height: none; overflow: visible; }
+  .ds-split-back { display: inline-flex; align-self: flex-start; }
+}
+
 /* ---------- tabs ---------- */
 .ds-tabs { display: flex; gap: var(--space-1); box-shadow: inset 0 -1px 0 var(--color-border); overflow-x: auto; }
 .ds-tab { display: inline-flex; align-items: center; gap: var(--space-inline); height: var(--control-md); padding: 0 var(--space-4);
@@ -529,7 +572,11 @@ a.ds-file-name:hover { color: var(--color-link); text-decoration: underline; }
 .ds-file.is-error { border-color: var(--color-error); background: var(--color-error-container); }
 .ds-file.is-error .ds-file-meta { color: var(--color-on-error-container); }
 
-/* ---------- collapse: <details class="ds-collapse"><summary>…</summary><div class="ds-collapse-body"> ---------- */
+/* ---------- accordion, disclosure (collapse) ----------
+   One section that opens and closes: <details class="ds-collapse"><summary>…</summary><div class="ds-collapse-body">
+   (Disclosure in WAI-ARIA APG, Collapse in Bootstrap / Ant Design).
+   Accordion: a stack of these in <div class="ds-accordion"> (Accordion in APG, Bootstrap, Carbon, Material UI).
+   .ds-collapse-group is the old name of .ds-accordion and still works. */
 .ds-collapse { background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
 .ds-collapse > summary { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-card); cursor: pointer; list-style: none;
   font: var(--font-title); color: var(--color-heading); border-radius: inherit; }
@@ -540,7 +587,7 @@ a.ds-file-name:hover { color: var(--color-link); text-decoration: underline; }
 .ds-collapse > summary:hover { background: var(--color-surface-hover); }
 .ds-collapse[open] > summary:hover { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .ds-collapse-body { padding: 0 var(--space-card) var(--space-card); }
-.ds-collapse-group { display: flex; flex-direction: column; gap: var(--space-section); }
+.ds-accordion, .ds-collapse-group { display: flex; flex-direction: column; gap: var(--space-section); }
 .ds-collapse-flat { box-shadow: none; border-radius: 0; background: none; }
 .ds-collapse-flat + .ds-collapse-flat { box-shadow: inset 0 1px 0 var(--color-border); }
 .ds-collapse-flat > summary { padding-left: 0; padding-right: 0; font: var(--font-label); }

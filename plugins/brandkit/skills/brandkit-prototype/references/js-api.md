@@ -115,3 +115,39 @@ Brandkit DataGrid: an editable data table (role="grid").
       Shift+Space selects the row, Ctrl+A selects the page, Delete clears a cell
   Events on el: ds-datagrid-change {changes}, ds-datagrid-save {changes}
 ```
+
+## tree.js
+
+```
+Brandkit tree table and split view.
+
+  <table class="ds-table ds-tree-table" data-ds-tree aria-label="…">
+       Rows in <tbody> carry aria-level="1" (top), "2", "3" in document order: a row's children come
+       right after it. tree.js adds role="treegrid" (row · gridcell · columnheader), aria-expanded on
+       every row that has children (collapsed, unless the row says aria-expanded="true"), a toggle and
+       a count of direct children in the first cell (data-ds-tree-count="false" on the table: no count;
+       a .ds-tree-count already in the cell is kept as written), and hides the rows under a collapsed row.
+       Keyboard (WAI-ARIA treegrid): ↑ ↓ previous / next row · → expand, else first cell, else next cell ·
+       ← collapse, else parent row, else previous cell · Home End first / last row (in a cell: first /
+       last cell) · Ctrl+Home Ctrl+End first / last row · PageUp PageDown 10 rows · Enter clicks the first
+       link or button of the row or cell (a row without one toggles) · Tab leaves the table.
+  data-ds-tree-expand="#table"     button that expands every row
+  data-ds-tree-collapse="#table"   button that collapses every row
+  data-ds-tree-search="#table"     input: shows the rows that contain the text and every parent row above
+                                   them (opened; parents that do not match get .is-path); clearing it
+                                   brings back the rows that were open before the search
+  data-ds-tree-empty="#table"      element shown only while a search matches nothing
+  Event: "ds-toggle" on the row, detail {expanded}.
+  API: ds.tree(table) -> {expand(row), collapse(row), toggle(row), expandAll(), collapseAll(),
+  search(text), refresh()} · call refresh() (or ds.init) after adding or removing rows.
+
+  <div class="ds-split" data-ds-split>
+       .ds-split-list beside .ds-split-detail; under --breakpoint-lg only one shows at a time
+       (the list, or the detail once an item is picked).
+  data-ds-split-select="#pane"     row or button in the list: marks it aria-current="true" and shows that
+                                   pane (every other [data-ds-split-pane] is hidden); a row gets
+                                   tabindex="0", Enter or Space picks it
+  data-ds-split-pane               a pane in .ds-split-detail · start with the empty one shown, the rest hidden
+  data-ds-split-close              button in the detail that goes back to the list on small screens
+  Event: "ds-select" on the split, detail {item, pane}.
+```

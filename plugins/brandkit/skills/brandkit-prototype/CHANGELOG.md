@@ -3,6 +3,36 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.3.0 — 2026-12-19
+
+- Tree table: `<table class="ds-table ds-tree-table" data-ds-tree>` with `aria-level` on each row
+  becomes a WAI-ARIA treegrid. It starts collapsed at the top level, shows how many children each
+  parent row has, opens and closes all rows (`data-ds-tree-expand` / `data-ds-tree-collapse`),
+  searches while keeping the parent rows of a match (`data-ds-tree-search`, `data-ds-tree-empty`),
+  and follows the APG keyboard (arrows, Home / End, PageUp / PageDown, Enter). `ds.tree(table)`
+  for script. `SKILL.md` says to use it for rows with parents and children instead of a flat table.
+- Split view: `.ds-split[data-ds-split]` puts a list beside the picked item's detail
+  (`data-ds-split-select="#pane"`, `data-ds-split-pane`); on small screens one side at a time.
+- Sticky table header: `.ds-table-wrap.is-sticky` keeps the header under the top bar while the page
+  scrolls. Rows with `aria-current="true"` in a `.ds-table` look selected.
+- Accordion: grouped sections that open and close are now `<div class="ds-accordion">` around
+  `<details class="ds-collapse">` sections, the name WAI-ARIA APG, Bootstrap, Carbon and Material UI
+  use. `ds-collapse-group` is the old name and still works, so existing pages need no change.
+  A single section stays `<details class="ds-collapse">` (Disclosure in APG, Collapse in Bootstrap
+  and Ant Design). The catalog section is now "Accordion, disclosure (collapse), popover, counter,
+  result".
+- Common names: every section of `references/components.md` starts with an **Also called** line
+  listing the names W3C APG, Carbon, Material, Bootstrap, Ant Design and Atlassian use, for example
+  dialog = modal, drawer = side sheet / offcanvas, chip = tag / pill, toast = snackbar, select with
+  search = combobox / autocomplete, DataGrid = editable table, tree table = treegrid, split view =
+  master-detail / list-detail. `SKILL.md` says to search for the name you know before deciding the
+  kit has no such component.
+- Existing pages keep working. To use these, run `scripts/update_project.py` so the project gets
+  the new `ds.css` and `ds.js`.
+- Not tested with an eval round: the skill eval round (STDR-SKILL-004) was skipped for this release
+  with the maintainer's permission (TGA88, 19/12/2569). The tree table is tested on real work
+  first, a work-list prototype in a live project; problems found there go into 1.3.1.
+
 ## 1.2.0 — 2026-12-08
 
 - Review rounds: `scripts/new_review.py` makes `review/round-<N>/index.html`, one page where the

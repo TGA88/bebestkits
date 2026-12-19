@@ -3,6 +3,8 @@
 Markup for every component, taken from the catalog (catalog/index.html in the Brandkit repo).
 Copy a block and change the content. Classes are `ds-*`; behaviour comes from `data-ds-*` attributes
 once ds.js is loaded. A page needs theme.css, ds.css and ds.js in <head> (see the templates).
+Each section starts with the names other design systems use for its components (Also called), so
+search this file for the name you know (accordion, modal, snackbar, treegrid…) before making your own.
 
 ## Contents
 
@@ -14,6 +16,7 @@ once ds.js is loaded. A page needs theme.css, ds.css and ds.js in <head> (see th
 - [Badges, chips](#badges-chips)
 - [Alerts, toasts](#alerts-toasts)
 - [Table](#table)
+- [Tree table, split view](#tree-table-split-view)
 - [Tabs](#tabs)
 - [Menu, tooltip](#menu-tooltip)
 - [Dialog, drawer](#dialog-drawer)
@@ -22,11 +25,13 @@ once ds.js is loaded. A page needs theme.css, ds.css and ds.js in <head> (see th
 - [Select: search, multi](#select-search-multi)
 - [Date, date range](#date-date-range)
 - [File upload](#file-upload)
-- [Collapse, popover, counter, result](#collapse-popover-counter-result)
+- [Accordion, disclosure (collapse), popover, counter, result](#accordion-disclosure-collapse-popover-counter-result)
 - [Charts](#charts)
 - [DataGrid](#datagrid)
 
 ## Layout
+
+**Also called:** app shell, UI shell (Carbon), Layout with Header / Sider / Content (Ant Design), top app bar + navigation drawer (Material), navbar + sidebar (Bootstrap), side navigation (Carbon, Atlassian) · `.ds-card`: Card (Bootstrap, Material, Ant Design), Tile (Carbon) · `.ds-page-header`: page header (Ant Design, Atlassian) · `.ds-topbar-nav`: top navigation, header nav
 
 This page is the app frame: `.ds-shell` with `.ds-topbar`, `.ds-sidebar` (☰ collapses it; under 1440px it becomes a drawer) and `.ds-main`. Inside: page header, 12-column grid (full width under 768px), stacks and rows. For customer-facing pages (a shop, a booking or self-service portal) add `.ds-shell-site` to the body and leave out the sidebar: the content is centered (max `--layout-site-max`) and the main links go in `.ds-topbar-nav` inside the top bar (second demo).
 
@@ -62,6 +67,8 @@ This page is the app frame: `.ds-shell` with `.ds-topbar`, `.ds-sidebar` (☰ co
 
 ## Text
 
+**Also called:** Typography (Carbon, Material, Ant Design), Heading / Text (Atlassian), type scale
+
 ```html
 <div class="ds-display">1,284,500</div>
 <h1 class="ds-h1">หัวข้อหน้า Page title</h1>
@@ -76,11 +83,15 @@ This page is the app frame: `.ds-shell` with `.ds-topbar`, `.ds-sidebar` (☰ co
 
 ## Icons
 
+**Also called:** Icon (every system), glyph
+
 `<i data-ds-icon="search"></i>` — ds.js draws the SVG (color follows the text). Sizes: default 16px, `data-ds-icon-class="ds-icon-md"` 20px, `ds-icon-lg` 24px.
 
 Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `menu`, `more`, `home`, `folder`, `file`, `clipboard`, `chart`, `settings`, `user`, `users`, `bell`, `trash`, `edit`, `download`, `upload`, `filter`, `calendar`, `clock`, `info`, `alert`, `check-circle`, `x-circle`, `eye`, `logout`, `sun`, `moon`, `copy`, `link`, `arrow-up`, `arrow-down`, `arrows-sort`, `columns`, `rows`, `undo`, `redo`, `save`, `pin`, `refresh`, `cart`, `tag`, `image`
 
 ## Buttons
+
+**Also called:** Button (every system) · `.ds-btn-ghost`: ghost button (Carbon), text button (Material, Ant Design), subtle button (Atlassian) · `.ds-btn-outline`: outlined button (Material), tertiary button (Carbon), outline button (Bootstrap) · `.ds-btn-icon`: icon button (Material, Atlassian), icon-only button (Carbon) · `.ds-btn-danger`: danger / destructive button · `.ds-btn-group`: button group (Bootstrap, Atlassian), button set (Carbon), segmented button (Material) · `.is-loading`: loading button
 
 ```html
 <div class="ds-row">
@@ -107,6 +118,8 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 ```
 
 ## Form
+
+**Also called:** `.ds-input`: text field (Material, Atlassian), text input (Carbon), form control (Bootstrap), Input (Ant Design) · `.ds-textarea`: text area · `.ds-select`: Select (every system), native select · `.ds-switch`: Switch (APG, Material, Bootstrap, Ant Design), Toggle (Carbon, Atlassian) · `.ds-check`: checkbox, radio button · `.ds-input-group`: input group (Bootstrap), addon before / after (Ant Design), prefix / suffix · `.ds-hint` / `.ds-error`: helper text (Carbon), supporting text (Material), helper / error message (Atlassian), form text / invalid feedback (Bootstrap) · `.ds-fieldset`: fieldset, form group · `.ds-form-grid`: form layout · `.ds-radio-cards` (in the form template): radio tile (Carbon), selectable card
 
 `.ds-form-grid` is 2 columns from 768px; `.ds-span-2` takes the whole row. Invalid: `aria-invalid="true"` or `.is-invalid`.
 
@@ -165,6 +178,8 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 
 ## Badges, chips
 
+**Also called:** `.ds-badge`: Tag (Carbon, Ant Design), Lozenge (Atlassian), Badge (Bootstrap), status label · `.ds-badge-dot`: status indicator, status dot · `.ds-chip`: Chip (Material), Tag (Carbon, Ant Design), Pill (Bootstrap), filter chip, token · `.ds-count`: Badge (Material, Ant Design, Atlassian), notification count, counter badge
+
 `.ds-count` is a red number that asks for attention (unread, errors, waiting on me). A plain count, such as the cards in a board column or the rows behind a tab, is `.ds-count-neutral`.
 
 ```html
@@ -190,6 +205,8 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 
 ## Alerts, toasts
 
+**Also called:** `.ds-alert`: Alert (APG, Bootstrap, Ant Design), inline notification (Carbon), section message (Atlassian), banner (Material), callout · toast (`ds.toast()`, `data-ds-toast`): Toast (Bootstrap), toast notification (Carbon), Snackbar (Material), Message / Notification (Ant Design), Flag (Atlassian) · `ds.busy()`: loading overlay, Spin (Ant Design)
+
 ```html
 <div class="ds-alert"><i data-ds-icon="info"></i><div class="ds-alert-body"><div class="ds-alert-title">ข้อมูล</div>ระบบจะปิดปรับปรุงคืนวันเสาร์</div></div>
 <div class="ds-alert ds-alert-success"><i data-ds-icon="check-circle"></i><div class="ds-alert-body"><div class="ds-alert-title">บันทึกแล้ว</div>ส่งอีเมลแจ้งผู้อนุมัติเรียบร้อย</div></div>
@@ -204,6 +221,8 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 ```
 
 ## Table
+
+**Also called:** Data table (Carbon, Material), Table (APG, Bootstrap, Ant Design), Dynamic table (Atlassian), list view, sortable table · `.ds-table-toolbar`: table toolbar, batch actions (Carbon) · `.ds-pagination`: Pagination (every system), pager · `.is-sticky`: sticky header, fixed header
 
 `data-ds-sort` on the table makes `th[aria-sort]` sortable; `data-ds-select-all` on a header checkbox selects rows. Numbers: `.is-num`.
 
@@ -242,7 +261,86 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 </div>
 ```
 
+## Tree table, split view
+
+**Also called:** tree table: Treegrid (APG), tree data (Ant Design Table), Table tree (Atlassian), expandable rows (Carbon Data table), hierarchical table, nested table · split view: master-detail, list-detail (Material canonical layout), list with preview pane
+
+Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have parents and children, 2–3 levels (4 at most), read mainly at the top level. Write every row in `<tbody>` in order with `aria-level="1|2|3"` (a row's children right after it) and give the table an `aria-label`. ds.js makes it a WAI-ARIA treegrid: `role="treegrid"` · row · gridcell, `aria-expanded` on every row that has children, a chevron and the number of direct children in the first cell, rows under a closed row hidden. States: starts with every row closed (only level 1 shows) · `aria-expanded="true"` on a row starts it open · `data-ds-tree-expand` / `data-ds-tree-collapse="#table"` buttons open or close all · `data-ds-tree-search="#table"` on a search input shows the matching rows with all their parent rows (opened, parents that do not match in muted text) and clearing it brings back what was open · `data-ds-tree-empty="#table"` on an element (a `.ds-empty`) shows when nothing matches · `.ds-table-wrap.is-sticky` keeps the header under the top bar while the page scrolls (inside a `.ds-card` or straight in the page, not inside a box that scrolls; a table wider than the screen uses `.is-scroll`, whose header sticks inside the box). Keyboard: ↑ ↓ move between rows · → opens a closed row, else goes into its cells, then cell to cell · ← closes an open row, else goes to its parent row, from a cell back left and to the row · Home / End first or last row · Ctrl+Home / Ctrl+End same from a cell · PageUp / PageDown 10 rows · Enter clicks the first link or button in the row or cell, or opens / closes a row that has none · Tab leaves the table (one stop). Put on each parent row what a reader needs without opening it: the total and a status that sums its children (a badge such as "รอตรวจ 1 จาก 2"); ds.js only adds the count. Do not: use it for one level (plain `.ds-table`), for editing many cells (DataGrid), or deeper than 4 levels (split the levels over pages); put buttons in the first cell; open every row at start on a long list; set `aria-setsize` / `aria-posinset` on rows; cut long names with an ellipsis (they wrap). Split view (`.ds-split[data-ds-split]`): a list (`.ds-split-list`) beside the detail of the picked item (`.ds-split-detail`), for going through items one by one without losing the place in the list. A row or button with `data-ds-split-select="#pane"` gets `aria-current="true"` and shows that pane; panes carry `data-ds-split-pane` (start with the empty one shown, the rest `hidden`). Under the lg breakpoint only one side shows; `.ds-split-back` with `data-ds-split-close` goes back to the list. Use a page of its own instead when the detail is long or has many sections.
+
+```html
+<div class="ds-table-wrap is-sticky">
+  <div class="ds-table-toolbar">
+    <div class="ds-input-group" style="width: 260px">
+      <span class="ds-input-icon"><i data-ds-icon="search"></i></span>
+      <input class="ds-input ds-input-sm" type="search" placeholder="ค้นหาโครงการหรือรายการ" aria-label="ค้นหาในตารางงบประมาณ" data-ds-tree-search="#tree-budget">
+    </div>
+    <span class="ds-spacer"></span>
+    <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-tree-expand="#tree-budget"><i data-ds-icon="chevron-down"></i>กางทั้งหมด</button>
+    <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-tree-collapse="#tree-budget"><i data-ds-icon="chevron-up"></i>พับทั้งหมด</button>
+  </div>
+  <table class="ds-table ds-tree-table" id="tree-budget" data-ds-tree aria-label="งบประมาณตามหน่วยงาน">
+    <thead><tr><th>หน่วยงาน · โครงการ · รายการ</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th class="is-num">งบประมาณ (บาท)</th></tr></thead>
+    <tbody>
+      <tr aria-level="1"><td>ฝ่ายปฏิบัติการ</td><td>สมชาย ใจดี</td><td><span class="ds-badge ds-badge-warning">รอตรวจ 1 จาก 2</span></td><td class="is-num">4,650,000</td></tr>
+      <tr aria-level="2"><td>PRJ-001 ปรับปรุงคลังสินค้า</td><td>วรรณา ศรีสุข</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">1,250,000</td></tr>
+      <tr aria-level="3"><td>ติดตั้งชั้นวางสินค้า</td><td>วรรณา ศรีสุข</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">800,000</td></tr>
+      <tr aria-level="3"><td>ระบบไฟส่องสว่าง</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">450,000</td></tr>
+      <tr aria-level="2"><td>PRJ-002 ระบบบัญชีใหม่</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">3,400,000</td></tr>
+      <tr aria-level="3"><td>ค่าลิขสิทธิ์ซอฟต์แวร์</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">2,100,000</td></tr>
+      <tr aria-level="3"><td>จ้างที่ปรึกษาระบบ</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">1,300,000</td></tr>
+      <tr aria-level="1"><td>ฝ่ายขาย</td><td>กมล รุ่งเรือง</td><td><span class="ds-badge ds-badge-info">กำลังดำเนินการ 1</span></td><td class="is-num">980,000</td></tr>
+      <tr aria-level="2"><td>PRJ-003 ขยายสาขา</td><td>กมล รุ่งเรือง</td><td><span class="ds-badge ds-badge-info">กำลังดำเนินการ</span></td><td class="is-num">980,000</td></tr>
+      <tr aria-level="3"><td>ตกแต่งหน้าร้าน</td><td>กมล รุ่งเรือง</td><td><span class="ds-badge ds-badge-info">กำลังดำเนินการ</span></td><td class="is-num">980,000</td></tr>
+      <tr aria-level="1"><td>ฝ่ายบุคคล</td><td>นภา แสงทอง</td><td><span class="ds-badge">ปิดแล้ว 1</span></td><td class="is-num">120,000</td></tr>
+      <tr aria-level="2"><td>PRJ-004 อบรมพนักงาน</td><td>นภา แสงทอง</td><td><span class="ds-badge">ปิดแล้ว</span></td><td class="is-num">120,000</td></tr>
+    </tbody>
+  </table>
+  <div class="ds-empty" data-ds-tree-empty="#tree-budget" hidden>
+    <div class="ds-empty-title">ไม่พบโครงการหรือรายการที่ตรงกับคำค้น</div>
+    <p class="ds-muted">ลองคำอื่น หรือล้างช่องค้นหา</p>
+  </div>
+</div>
+```
+
+```html
+<div class="ds-split" data-ds-split>
+  <div class="ds-split-list ds-table-wrap">
+    <table class="ds-table">
+      <thead><tr><th>รหัส</th><th>โครงการ</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr data-ds-split-select="#split-prj-001"><td>PRJ-001</td><td>ปรับปรุงคลังสินค้า</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td></tr>
+        <tr data-ds-split-select="#split-prj-002"><td>PRJ-002</td><td>ระบบบัญชีใหม่</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td></tr>
+        <tr data-ds-split-select="#split-prj-003"><td>PRJ-003</td><td>ขยายสาขา</td><td><span class="ds-badge ds-badge-info">กำลังดำเนินการ</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ds-split-detail ds-card">
+    <div data-ds-split-pane id="split-empty" class="ds-empty">
+      <div class="ds-empty-title">เลือกโครงการทางซ้ายเพื่อดูรายละเอียด</div>
+    </div>
+    <div data-ds-split-pane id="split-prj-001" class="ds-stack" hidden>
+      <button class="ds-btn ds-btn-sm ds-btn-ghost ds-split-back" data-ds-split-close><i data-ds-icon="chevron-left"></i>กลับไปที่รายการ</button>
+      <div class="ds-title">PRJ-001 ปรับปรุงคลังสินค้า</div>
+      <dl class="ds-kv"><dt>ผู้รับผิดชอบ</dt><dd>วรรณา ศรีสุข</dd><dt>งบประมาณ</dt><dd>1,250,000</dd><dt>สถานะ</dt><dd>อนุมัติแล้ว</dd></dl>
+    </div>
+    <div data-ds-split-pane id="split-prj-002" class="ds-stack" hidden>
+      <button class="ds-btn ds-btn-sm ds-btn-ghost ds-split-back" data-ds-split-close><i data-ds-icon="chevron-left"></i>กลับไปที่รายการ</button>
+      <div class="ds-title">PRJ-002 ระบบบัญชีใหม่</div>
+      <dl class="ds-kv"><dt>ผู้รับผิดชอบ</dt><dd>ประเสริฐ มั่นคง</dd><dt>งบประมาณ</dt><dd>3,400,000</dd><dt>สถานะ</dt><dd>รอตรวจ</dd></dl>
+      <div class="ds-row"><button class="ds-btn ds-btn-primary">อนุมัติ</button><button class="ds-btn">ส่งกลับไปแก้</button></div>
+    </div>
+    <div data-ds-split-pane id="split-prj-003" class="ds-stack" hidden>
+      <button class="ds-btn ds-btn-sm ds-btn-ghost ds-split-back" data-ds-split-close><i data-ds-icon="chevron-left"></i>กลับไปที่รายการ</button>
+      <div class="ds-title">PRJ-003 ขยายสาขา</div>
+      <dl class="ds-kv"><dt>ผู้รับผิดชอบ</dt><dd>กมล รุ่งเรือง</dd><dt>งบประมาณ</dt><dd>980,000</dd><dt>สถานะ</dt><dd>กำลังดำเนินการ</dd></dl>
+    </div>
+  </div>
+</div>
+```
+
 ## Tabs
+
+**Also called:** Tabs (every system, APG), tab bar · `.ds-segmented`: segmented control, segmented button (Material), content switcher (Carbon), Segmented (Ant Design), radio button group (Bootstrap)
 
 ```html
 <div class="ds-tabs" data-ds-tabs>
@@ -259,6 +357,8 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 ```
 
 ## Menu, tooltip
+
+**Also called:** menu: Dropdown (Bootstrap, Ant Design), menu button (APG), Menu (Material), overflow menu (Carbon, the ⋯ button), dropdown menu (Atlassian), action menu, context menu · tooltip: Tooltip (every system, APG)
 
 ```html
 <div class="ds-dropdown">
@@ -283,6 +383,8 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 ```
 
 ## Dialog, drawer
+
+**Also called:** dialog: Modal (Bootstrap, Carbon, Ant Design), modal dialog (Atlassian, APG), Dialog (Material), popup · `ds.confirm()`: alert dialog (APG), confirm dialog, Modal.confirm (Ant Design), danger modal (Carbon) · drawer: Drawer (Ant Design, Atlassian), Offcanvas (Bootstrap), side sheet (Material), side panel (Carbon), slide-over, flyout
 
 Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays inside. `ds.confirm()` returns a Promise.
 
@@ -324,6 +426,8 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
 
 ## Breadcrumb, steps
 
+**Also called:** breadcrumb: Breadcrumb (every system, APG), breadcrumbs · steps: Stepper (Material), progress indicator (Carbon), Steps (Ant Design), progress tracker (Atlassian), step indicator; a timeline is `.ds-steps` too (Timeline in Ant Design) · wizard (`data-ds-wizard`, in the form template): multi-step form
+
 ```html
 <ol class="ds-breadcrumb"><li><a href="#">หน้าหลัก</a></li><li><a href="#">โครงการ</a></li><li aria-current="page">PRJ-002</li></ol>
 <ol class="ds-steps">
@@ -335,6 +439,8 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
 ```
 
 ## Stat, progress, avatar, empty
+
+**Also called:** `.ds-stat`: Statistic (Ant Design), KPI tile, metric card, scorecard · `.ds-progress`: progress bar (Carbon, Bootstrap, Atlassian), linear progress indicator (Material), Progress (Ant Design), progressbar / meter (APG) · `.ds-avatar`: Avatar (every system) · `.ds-empty`: empty state (Carbon, Atlassian), Empty (Ant Design), blank slate, zero state · `.ds-spinner`: Spinner (Bootstrap, Atlassian), Loading (Carbon), Spin (Ant Design), circular progress indicator (Material) · `.ds-skeleton`: Skeleton (Carbon, Ant Design, Atlassian, Material UI), placeholder (Bootstrap)
 
 ```html
 <div class="ds-grid-auto">
@@ -362,6 +468,8 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
 
 ## Select: search, multi
 
+**Also called:** Combobox (APG, Carbon), Autocomplete (Material UI), select with search (Ant Design Select), Select (Atlassian), searchable / filterable dropdown, typeahead · `multiple`: multi-select (Carbon MultiSelect, Ant Design), tag input
+
 Write a normal `<select>` and add `data-ds-combobox`: it gets a search box, groups, keyboard (↑ ↓ Enter Esc, typing opens it) and still posts its value with the form. `multiple` shows tags (`data-max-tags`, default 3, then "+n") with select all / clear. The list opens above the field when there is no room below, also inside a scrolling table or dialog.
 
 ```html
@@ -386,6 +494,8 @@ Write a normal `<select>` and add `data-ds-combobox`: it gets a search box, grou
 
 ## Date, date range
 
+**Also called:** Date picker (APG, Carbon, Material, Atlassian), DatePicker (Ant Design), calendar input · range: date range picker (Carbon, Material), RangePicker (Ant Design), period picker · presets: quick ranges
+
 The value is ISO (`2026-12-07`) in a hidden input with the field's `name`; what people see follows `<html lang>`: Thai shows Buddhist-era years (07/12/2569), English 07/12/2026. Typing dd/mm/yyyy also works. The range picker shows two months, hover preview and preset ranges on the left; it posts `<name>_start` and `<name>_end`. Presets suit reports and filters; hide them with `data-ds-presets="false"` for booking-type ranges.
 
 ```html
@@ -403,6 +513,8 @@ The value is ISO (`2026-12-07`) in a hidden input with the field's `name`; what 
 
 ## File upload
 
+**Also called:** file uploader (Carbon), Upload / Upload.Dragger (Ant Design), file input (Bootstrap), dropzone, drag-and-drop upload, attachments
+
 Drop or pick files; type, size and count are checked (messages in Thai or English). Upload is simulated in a prototype; listen for `ds-upload-change` to see the list. `data-files` shows files already attached.
 
 ```html
@@ -413,12 +525,14 @@ Drop or pick files; type, size and count are checked (messages in Thai or Englis
 </div>
 ```
 
-## Collapse, popover, counter, result
+## Accordion, disclosure (collapse), popover, counter, result
 
-`<details class="ds-collapse">` needs no JS (add `open` to start open; `.ds-collapse-flat` for sections inside a card). A popover is a dropdown with content instead of a menu. `data-ds-count` on a field with `maxlength` adds a counter. `ds.result({type, title, message})` is the finished / failed dialog after an action.
+**Also called:** accordion (`.ds-accordion`): Accordion (APG, Bootstrap, Carbon, Material UI), Collapse with accordion (Ant Design), expansion panel, expandable sections · one section (`.ds-collapse`): Disclosure (APG), Collapse (Bootstrap, Ant Design), expander, show / hide, details / summary · popover: Popover (Bootstrap, Carbon, Ant Design), Popup (Atlassian), toggletip (Carbon), rich tooltip (Material) · counter (`data-ds-count`): character counter (Material), showCount (Ant Design), character limit · result (`ds.result()`): Result (Ant Design), success / error page, status dialog · `.ds-kv`: Descriptions (Ant Design), description list, structured list (Carbon), key-value list
+
+Accordion: sections that open and close, stacked in `<div class="ds-accordion">`; each section is a `<details class="ds-collapse">` with `<summary>` and `.ds-collapse-body`. No JS: add `open` to start a section open; give every `<details>` the same `name` to keep only one open at a time; `.ds-collapse-flat` for sections inside a card. One section on its own (a disclosure) is the same `<details class="ds-collapse">` without the wrapper. `.ds-collapse-group` is the old name of `.ds-accordion` and still works. A popover is a dropdown with content instead of a menu. `data-ds-count` on a field with `maxlength` adds a counter. `ds.result({type, title, message})` is the finished / failed dialog after an action.
 
 ```html
-<div class="ds-collapse-group">
+<div class="ds-accordion">
   <details class="ds-collapse" open>
     <summary>ข้อมูลทั่วไป <span class="ds-badge ds-badge-success">ครบ</span></summary>
     <div class="ds-collapse-body ds-form-grid">
@@ -446,6 +560,8 @@ Drop or pick files; type, size and count are checked (messages in Thai or Englis
 ```
 
 ## Charts
+
+**Also called:** Charts (Carbon), data visualization, graph · line chart, bar / column chart (stacked bar), donut / doughnut / ring chart · "view as table": accessible data table
 
 SVG drawn by ds.js, colored by `--color-chart-1…8`: eight brand colors checked for color-blind readers and for contrast in light and dark mode (tools/chartpalette.py). Series keep their slot in order; status colors (success, error, warning) are never series. Hover shows values; every chart has a "view as table". Config in a JSON script or `ds.chart(el, config)`.
 
@@ -491,6 +607,8 @@ SVG drawn by ds.js, colored by `--color-chart-1…8`: eight brand colors checked
 ```
 
 ## DataGrid
+
+**Also called:** Grid / data grid (APG), Data Grid (Material UI X), Datagrid (Carbon for IBM Products), editable table (Ant Design), spreadsheet-style grid, inline-edit table · a read-only list is `.ds-table`
 
 An editable table for working *in* the data (a read-only list stays `.ds-table`). Click a header to sort, Shift+click to add a column (numbered 1, 2…). ⋯ on a header: sort, filter that column, freeze, hide. "ตัวกรอง" combines rules with AND; active ones show as chips. Double-click, Enter, F2 or typing edits a cell; Enter saves and moves down, Tab moves right, Esc cancels. Changes stay pending (tinted, with a corner mark) until "บันทึก"; Ctrl+Z / Ctrl+Y undo. Select rows for bulk edit, duplicate or delete. "คอลัมน์" sets density, shows/hides and orders columns; drag a header edge to resize.
 

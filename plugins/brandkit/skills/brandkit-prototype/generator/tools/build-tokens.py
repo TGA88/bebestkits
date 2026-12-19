@@ -101,7 +101,7 @@ def webfont_imports(brand_dir: Path) -> str:
     return "".join(f'@import url("{u}");\n' for u in urls)
 
 
-KIT_JS = ["core.js", "forms.js", "dates.js", "charts.js", "datagrid.js"]  # core first: the others extend window.ds
+KIT_JS = ["core.js", "forms.js", "dates.js", "charts.js", "datagrid.js", "tree.js"]  # core first: the others extend window.ds
 
 
 def kit_js() -> str:
