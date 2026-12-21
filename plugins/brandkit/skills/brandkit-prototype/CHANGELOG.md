@@ -3,6 +3,33 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.4.1 — 2026-12-21
+
+Fixes to the tree table from a prototype in real use (a three-level work list beside a panel that
+took half the screen).
+
+- Tree tools: `data-ds-tree-tools` on the table (or a `.ds-tree-tools` box, or
+  `ds.tree(t, {tools: true})`) puts icon buttons at the top right of the table, each with a
+  tooltip and `aria-label`:
+  - (i) how to use the table, in a popover. `data-ds-tree-help="#template"` gives your own text,
+    and `"false"` leaves the button out.
+  - Expand all and collapse all. These use the new icons `expand-all` and `collapse-all`.
+- The first cell stays on one line. The kit removes `<wbr>`, cuts long text with …, and puts the
+  whole text in a `title` when it is cut. The cut is at most 40% of the box, or
+  `--ds-tree-label-max` (22rem).
+- Narrow boxes:
+  - A table wider than its `.ds-table-wrap` now scrolls sideways (the box gets `is-wide`), even in
+    an `.is-sticky` box. Before, the right-hand columns were cut off.
+  - The first column of a tree table stays in place while it scrolls.
+  - In an `.is-sticky` box that scrolls this way, the header no longer sticks to the page.
+- Filter bar: `.ds-filter-bar` in the table toolbar puts up to about four filters in one row,
+  with `data-ds-filter-clear` last and the table's tools at the right. On a narrow screen it wraps
+  inside the bar. The clear button resets every field, including select search, date pickers and
+  the tree search.
+- New template `--page tree`: a work list in three levels with the filter bar and the tree tools.
+- `check_page.py` warns about expand / collapse all written as text buttons.
+- `references/behaviour.md` covers the tools, the first cell, sideways scroll and the filter bar.
+
 ## 1.4.0 — 2026-12-19
 
 - High contrast: `ds.css` has a `@media (forced-colors: active)` block for Windows Contrast themes.

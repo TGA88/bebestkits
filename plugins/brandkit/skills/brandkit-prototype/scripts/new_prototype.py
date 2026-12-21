@@ -19,7 +19,7 @@ BUNDLED = SKILL / "assets" / "brands"
 TEMPLATES = SKILL / "assets" / "templates"
 FILES = ["theme.css", "ds.css", "ds.js"]
 VERSION = (SKILL / "VERSION").read_text(encoding="utf-8").strip()
-PAGES = ["blank", "list", "form", "dashboard", "grid"]
+PAGES = ["blank", "list", "form", "dashboard", "grid", "tree"]
 
 
 def brands(project: Path) -> dict:

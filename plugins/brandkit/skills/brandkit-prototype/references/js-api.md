@@ -23,6 +23,10 @@ Brandkit behaviors — plain JS, no dependencies, works from a <script> tag (als
   data-ds-segmented                .ds-segmented group: one pressed button at a time
   data-ds-select-all               checkbox in a table header that checks every row checkbox
   data-ds-sort                     on a .ds-table: click a th[aria-sort] to sort that column
+  data-ds-filter-clear             button in a .ds-filter-bar: empties its fields (and tells the
+                                   select search, date pickers and tree search they changed)
+  .ds-table-wrap                   gets is-wide while its table is wider than the box; a wide
+                                   .is-sticky table then scrolls sideways instead of being cut off
   A trigger with aria-disabled="true" or class is-loading does nothing (keyboard included).
   Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
@@ -135,15 +139,26 @@ Brandkit tree table and split view.
        ← collapse, else parent row, else previous cell · Home End first / last row (in a cell: first /
        last cell) · Ctrl+Home Ctrl+End first / last row · PageUp PageDown 10 rows · Enter clicks the first
        link or button of the row or cell (a row without one toggles) · Tab leaves the table.
-  data-ds-tree-expand="#table"     button that expands every row
-  data-ds-tree-collapse="#table"   button that collapses every row
+       The first cell stays on one line: its text (codes included, <wbr> removed) is cut with … and
+       gets a title with the whole text when it is cut. That column stays in place (sticky) while
+       a table wider than its box scrolls sideways.
+  data-ds-tree-tools               on the table: put the standard tools at the top right of the table
+                                   (the end of its .ds-table-toolbar, or a new one above it): (i) help,
+                                   expand all, collapse all, as icon buttons with a tooltip and aria-label
+  <div class="ds-tree-tools" data-ds-tree-tools="#table"></div>
+                                   the same tools, placed by the page (usually last in its toolbar)
+  data-ds-tree-help="false"        on the table: no (i) button · data-ds-tree-help="#id": the (i) shows the
+                                   content of that element (a <template>) instead of the kit's own help
+  data-ds-tree-expand="#table"     a button of your own that expands every row (prefer the tools)
+  data-ds-tree-collapse="#table"   a button of your own that collapses every row
   data-ds-tree-search="#table"     input: shows the rows that contain the text and every parent row above
                                    them (opened; parents that do not match get .is-path); clearing it
                                    brings back the rows that were open before the search
   data-ds-tree-empty="#table"      element shown only while a search matches nothing
   Event: "ds-toggle" on the row, detail {expanded}.
-  API: ds.tree(table) -> {expand(row), collapse(row), toggle(row), expandAll(), collapseAll(),
-  search(text), refresh()} · call refresh() (or ds.init) after adding or removing rows.
+  API: ds.tree(table, {tools: true, help: false | '#id'}) -> {expand(row), collapse(row), toggle(row),
+  expandAll(), collapseAll(), search(text), refresh()} · tools adds the standard tools like
+  data-ds-tree-tools · call refresh() (or ds.init) after adding or removing rows.
 
   <div class="ds-split" data-ds-split>
        .ds-split-list beside .ds-split-detail; under --breakpoint-lg only one shows at a time

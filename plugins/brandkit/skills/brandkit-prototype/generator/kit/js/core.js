@@ -16,6 +16,10 @@
    data-ds-segmented                .ds-segmented group: one pressed button at a time
    data-ds-select-all               checkbox in a table header that checks every row checkbox
    data-ds-sort                     on a .ds-table: click a th[aria-sort] to sort that column
+   data-ds-filter-clear             button in a .ds-filter-bar: empties its fields (and tells the
+                                    select search, date pickers and tree search they changed)
+   .ds-table-wrap                   gets is-wide while its table is wider than the box; a wide
+                                    .is-sticky table then scrolls sideways instead of being cut off
    A trigger with aria-disabled="true" or class is-loading does nothing (keyboard included).
    Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
@@ -75,6 +79,8 @@
     redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
     save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
     pin: '<path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v7"/>',
+    'expand-all': '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+    'collapse-all': '<path d="M8 4l4 4 4-4M8 20l4-4 4 4"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
     cart: '<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
@@ -450,7 +456,46 @@
   });
 
   // other kit files register enhancers here: ds._enhancers.push(root => …)
-  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles];
+  // ---- table boxes: is-wide while the table needs more room than the box (sideways scroll, sticky first column)
+  const wideObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+    entries.forEach(en => { const w = en.target.closest('.ds-table-wrap'); if (w) markWide(w); });
+  }) : null;
+  function markWide(w) {
+    const t = w.querySelector(':scope > table, :scope > .ds-table');
+    if (t) w.classList.toggle('is-wide', t.scrollWidth > w.clientWidth + 1);
+  }
+  function initTableWraps(root) {
+    root.querySelectorAll('.ds-table-wrap').forEach(w => {
+      markWide(w);
+      const t = w.querySelector(':scope > table, :scope > .ds-table');
+      if (wideObserver && t && !w.dataset.dsWatched) { w.dataset.dsWatched = ''; wideObserver.observe(w); wideObserver.observe(t); }
+    });
+  }
+
+  // ---- filter bar: data-ds-filter-clear empties the bar's fields
+  function clearFilters(bar) {
+    const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+    bar.querySelectorAll('input, select, textarea').forEach(f => {
+      if (f.type === 'button' || f.type === 'submit' || f.type === 'file') return;
+      if (f.type === 'checkbox' || f.type === 'radio') { if (f.checked !== f.defaultChecked) { f.checked = f.defaultChecked; fire(f, 'change'); } return; }
+      if (f.tagName === 'SELECT') {
+        [...f.options].forEach(o => { o.selected = f.multiple ? false : o.defaultSelected; });
+        if (!f.multiple && ![...f.options].some(o => o.defaultSelected) && f.options.length) f.selectedIndex = 0;
+        fire(f, 'change'); f.dispatchEvent(new Event('ds-sync'));
+        return;
+      }
+      if (f.value === '') return;
+      f.value = '';
+      fire(f, 'input'); fire(f, 'change');
+      if (f.closest('.ds-date') && f.type !== 'hidden') f.dispatchEvent(new CustomEvent('ds-change', { bubbles: true, detail: { value: '' } }));
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-ds-filter-clear]');
+    if (b && !b.closest('[aria-disabled="true"]')) { const bar = b.closest('.ds-filter-bar, .ds-table-toolbar'); if (bar) clearFilters(bar); }
+  });
+
+  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles, initTableWraps];
   function init(root) { enhancers.forEach(fn => fn(root || document)); }
   initTheme();
   window.ds = { toast, confirm, open, close, setTheme, busy, icon, icons: Object.keys(ICONS), init, renderIcons,

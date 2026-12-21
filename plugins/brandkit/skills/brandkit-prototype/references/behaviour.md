@@ -302,10 +302,26 @@ APG pattern: treegrid. The full keyboard list is in the Tree table section of co
   - The kit sets `role="treegrid"`, `aria-expanded` and roving `tabindex`.
   - The page writes `aria-level` on rows and `aria-label` on the table.
   - Row focus is an inset ring, and a 3px Highlight outline in high contrast.
+  - The first cell stays on one line: the kit removes `<wbr>`, cuts the text with … and sets
+    `title` to the whole text when it is cut. The page does not add its own line breaks there.
+  - A tree wider than its box scrolls sideways (the box gets `is-wide`); the first column stays in
+    place. In an `.is-sticky` box the header then stops sticking to the page.
+- **Tools** (`data-ds-tree-tools`, or a `.ds-tree-tools` box): at the top right of the table, a
+  `role="group"` named by the table.
+  - (i) help: a popover button (`aria-expanded`, `aria-controls`). Enter or Space opens it; Esc
+    or a click outside closes it and focus returns to the button.
+  - Expand all and collapse all: icon buttons with `aria-label` and a tooltip of the same words.
+  - Each is one Tab stop, before the table's own stop.
+- **Filter bar** (`.ds-filter-bar`): each field is named (`aria-label` or a label). The clear button
+  (`data-ds-filter-clear`) puts every field back to its first value and fires `input` / `change`,
+  so the tree search and your own filter code run again.
 - **Split view:**
   - A list row with `data-ds-split-select` gets `tabindex="0"`; Enter or Space picks it.
   - The picked row gets `aria-current="true"`, which is styled as selected.
-- **Don't:** use the tree table for one level, or for editing cells. Use `.ds-table` or the data grid.
+- **Don't:**
+  - use the tree table for one level, or for editing cells. Use `.ds-table` or the data grid;
+  - put expand / collapse all as text buttons, or the how-to-use as a paragraph above the table:
+    the tools have both (`check_page.py` warns about text buttons).
 
 ## Data grid `ds.datagrid()` `[data-ds-datagrid]`
 

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>งานซ่อมบำรุงอาคาร — example</title>
+<!-- A complete prototype page: copy it as a starting point. Change "reference" to another brand. -->
+<link rel="stylesheet" href="{{ASSETS}}/theme.css">
+<link rel="stylesheet" href="{{ASSETS}}/ds.css">
+<script src="{{ASSETS}}/ds.js" defer></script>
+</head>
+<body class="ds-shell">
+
+<header class="ds-topbar">
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-sidebar-toggle aria-label="เมนู"><i data-ds-icon="menu" data-ds-icon-class="ds-icon-md"></i></button>
+  <a class="ds-topbar-brand" href="#"><span class="ds-topbar-logo">M</span><span class="ds-hide-sm">Maintenance</span></a>
+  <span class="ds-spacer"></span>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" data-ds-theme-toggle aria-label="โหมดมืด"><i data-ds-icon="moon" data-ds-icon-class="ds-icon-md"></i></button>
+  <button class="ds-btn ds-btn-ghost ds-btn-icon" aria-label="การแจ้งเตือน" data-ds-tooltip="การแจ้งเตือน" data-ds-tooltip-pos="bottom"><i data-ds-icon="bell" data-ds-icon-class="ds-icon-md"></i></button>
+  <div class="ds-dropdown">
+    <button class="ds-btn ds-btn-ghost" data-ds-menu style="padding: 0 var(--space-2)"><span class="ds-avatar">สม</span><span class="ds-hide-sm">สมชาย ใจดี</span><i data-ds-icon="chevron-down"></i></button>
+    <div class="ds-menu ds-menu-end" role="menu">
+      <a class="ds-menu-item" href="#"><i data-ds-icon="user"></i>โปรไฟล์</a>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="settings"></i>ตั้งค่า</a>
+      <div class="ds-menu-divider"></div>
+      <a class="ds-menu-item" href="#"><i data-ds-icon="logout"></i>ออกจากระบบ</a>
+    </div>
+  </div>
+</header>
+
+<nav class="ds-sidebar" aria-label="เมนูหลัก">
+  <a class="ds-nav-item" href="#"><i data-ds-icon="home"></i><span>แดชบอร์ด</span></a>
+  <a class="ds-nav-item is-active" href="#"><i data-ds-icon="clipboard"></i><span>งานซ่อมบำรุง</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="calendar"></i><span>แผนรายปี</span></a>
+  <a class="ds-nav-item" href="#"><i data-ds-icon="chart"></i><span>รายงาน</span></a>
+</nav>
+
+<main class="ds-main">
+  <div class="ds-page-header">
+    <div>
+      <ol class="ds-breadcrumb"><li><a href="#">หน้าหลัก</a></li><li aria-current="page">งานซ่อมบำรุง</li></ol>
+      <h1 class="ds-page-title">งานซ่อมบำรุงอาคาร</h1>
+      <p class="ds-page-subtitle">อาคาร · ระบบ · ใบสั่งงาน ของไตรมาสนี้</p>
+    </div>
+    <button class="ds-btn"><i data-ds-icon="download"></i>ส่งออก</button>
+  </div>
+
+  <div class="ds-card ds-card-flush">
+    <div class="ds-table-wrap is-sticky">
+      <!-- one row of filters (wraps on narrow screens), clear last, the tree's tools at the top right -->
+      <div class="ds-table-toolbar">
+        <div class="ds-filter-bar">
+          <div class="ds-input-group">
+            <span class="ds-input-icon"><i data-ds-icon="search"></i></span>
+            <input class="ds-input ds-input-sm" type="search" placeholder="ค้นหารหัสหรือชื่องาน" aria-label="ค้นหาใบสั่งงาน" data-ds-tree-search="#work">
+          </div>
+          <select class="ds-select ds-input-sm" id="f-building" aria-label="อาคาร">
+            <option value="">ทุกอาคาร</option>
+          </select>
+          <select class="ds-select ds-input-sm" id="f-status" aria-label="สถานะ">
+            <option value="">ทุกสถานะ</option><option value="todo">รอดำเนินการ</option><option value="doing">กำลังทำ</option><option value="done">เสร็จแล้ว</option>
+          </select>
+          <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-filter-clear>ล้างตัวกรอง</button>
+        </div>
+        <div class="ds-tree-tools" data-ds-tree-tools="#work"></div>
+      </div>
+      <table class="ds-table ds-tree-table" id="work" data-ds-tree aria-label="งานซ่อมบำรุงตามอาคารและระบบ">
+        <thead><tr><th>รหัส · งาน</th><th>ผู้รับผิดชอบ</th><th>กำหนดเสร็จ</th><th>สถานะ</th><th class="is-num">ค่าใช้จ่าย (บาท)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="ds-empty" data-ds-tree-empty="#work" hidden>
+        <div class="ds-empty-title">ไม่พบงานที่ตรงกับคำค้น</div>
+        <p class="ds-muted">ลองคำอื่น หรือล้างตัวกรอง</p>
+      </div>
+      <div class="ds-empty" id="no-match" hidden>
+        <div class="ds-empty-title">ไม่มีงานตามตัวกรองนี้</div>
+        <p class="ds-muted">เปลี่ยนอาคารหรือสถานะ หรือล้างตัวกรอง</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // Sample data: building -> system -> work order. Replace with the user's domain.
+  const BUILDINGS = [
+    { code: 'BLD-A', name: 'อาคาร A สำนักงานใหญ่', systems: [
+      { code: 'BLD-A-HVAC', name: 'ระบบปรับอากาศ', orders: [
+        { code: 'WO-2026-0142-01', name: 'ล้างคอยล์เย็นชั้น 3', owner: 'ณัฐพล วงศ์ใหญ่', due: '12 ม.ค. 2570', status: 'todo', cost: 18500 },
+        { code: 'WO-2026-0142-02', name: 'เปลี่ยนคอมเพรสเซอร์ห้องประชุมใหญ่ชั้น 5', owner: 'ณัฐพล วงศ์ใหญ่', due: '20 ม.ค. 2570', status: 'doing', cost: 86000 } ] },
+      { code: 'BLD-A-ELEC', name: 'ระบบไฟฟ้า', orders: [
+        { code: 'WO-2026-0157-01', name: 'ตรวจตู้ไฟหลัก MDB', owner: 'สุภาพร คงมั่น', due: '5 ม.ค. 2570', status: 'done', cost: 12000 },
+        { code: 'WO-2026-0157-02', name: 'เปลี่ยนหลอดไฟลานจอดรถเป็น LED', owner: 'สุภาพร คงมั่น', due: '28 ม.ค. 2570', status: 'todo', cost: 64500 } ] } ] },
+    { code: 'BLD-B', name: 'อาคาร B คลังสินค้า', systems: [
+      { code: 'BLD-B-FIRE', name: 'ระบบดับเพลิง', orders: [
+        { code: 'WO-2026-0163-01', name: 'ทดสอบหัวสปริงเกอร์โซน 2', owner: 'วีระ ศรีทอง', due: '15 ม.ค. 2570', status: 'todo', cost: 9500 },
+        { code: 'WO-2026-0163-02', name: 'เปลี่ยนถังดับเพลิงหมดอายุ', owner: 'วีระ ศรีทอง', due: '15 ม.ค. 2570', status: 'doing', cost: 22400 } ] },
+      { code: 'BLD-B-DOCK', name: 'ประตูและลานขนถ่ายสินค้า', orders: [
+        { code: 'WO-2026-0168-01', name: 'ซ่อมประตูม้วนช่องที่ 4', owner: 'มานพ เจริญสุข', due: '9 ม.ค. 2570', status: 'done', cost: 31000 } ] } ] },
+    { code: 'BLD-C', name: 'อาคาร C ศูนย์ฝึกอบรม', systems: [
+      { code: 'BLD-C-PLMB', name: 'ระบบประปา', orders: [
+        { code: 'WO-2026-0171-01', name: 'ซ่อมท่อรั่วห้องน้ำชั้น 1', owner: 'มานพ เจริญสุข', due: '7 ม.ค. 2570', status: 'doing', cost: 7800 } ] } ] },
+  ];
+  const STATUS = { todo: ['รอดำเนินการ', 'ds-badge-warning'], doing: ['กำลังทำ', 'ds-badge-info'], done: ['เสร็จแล้ว', 'ds-badge-success'] };
+  const money = n => n.toLocaleString('th-TH');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const table = document.getElementById('work');
+  const fBuilding = document.getElementById('f-building');
+  const fStatus = document.getElementById('f-status');
+  fBuilding.insertAdjacentHTML('beforeend', BUILDINGS.map(b => `<option value="${b.code}">${esc(b.name)}</option>`).join(''));
+
+  // a parent row says what is inside without opening it: open work out of all, and the total
+  function summary(orders) {
+    const open = orders.filter(o => o.status !== 'done').length;
+    const badge = open ? `<span class="ds-badge ds-badge-warning">ค้าง ${open} จาก ${orders.length}</span>` : '<span class="ds-badge ds-badge-success">เสร็จครบ</span>';
+    return { badge, cost: money(orders.reduce((s, o) => s + o.cost, 0)) };
+  }
+  function render() {
+    const b = fBuilding.value, s = fStatus.value, filtered = !!(b || s);
+    const rows = [];
+    BUILDINGS.filter(x => !b || x.code === b).forEach(bld => {
+      const systems = bld.systems.map(sys => ({ ...sys, orders: sys.orders.filter(o => !s || o.status === s) })).filter(sys => sys.orders.length);
+      if (!systems.length) return;
+      const all = systems.flatMap(x => x.orders), sb = summary(all);
+      // with a filter on, open the rows so the matching work shows; otherwise start at the top level
+      const open = filtered ? ' aria-expanded="true"' : '';
+      rows.push(`<tr aria-level="1"${open}><td>${bld.code} ${esc(bld.name)}</td><td></td><td></td><td>${sb.badge}</td><td class="is-num">${sb.cost}</td></tr>`);
+      systems.forEach(sys => {
+        const ss = summary(sys.orders);
+        rows.push(`<tr aria-level="2"${open}><td>${sys.code} ${esc(sys.name)}</td><td></td><td></td><td>${ss.badge}</td><td class="is-num">${ss.cost}</td></tr>`);
+        sys.orders.forEach(o => rows.push(`<tr aria-level="3"><td>${o.code} ${esc(o.name)}</td><td>${esc(o.owner)}</td><td>${o.due}</td>` +
+          `<td><span class="ds-badge ${STATUS[o.status][1]}">${STATUS[o.status][0]}</span></td><td class="is-num">${money(o.cost)}</td></tr>`));
+      });
+    });
+    table.tBodies[0].innerHTML = rows.join('');
+    document.getElementById('no-match').hidden = rows.length > 0;
+    if (window.ds && ds.tree) ds.tree(table).refresh(); // the first render runs before ds.js, which sets the tree up itself
+  }
+  fBuilding.addEventListener('change', render);
+  fStatus.addEventListener('change', render);
+  render();
+</script>
+</body>
+</html>

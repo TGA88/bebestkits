@@ -88,7 +88,7 @@ This page is the app frame: `.ds-shell` with `.ds-topbar`, `.ds-sidebar` (☰ co
 
 `<i data-ds-icon="search"></i>` — ds.js draws the SVG (color follows the text). Sizes: default 16px, `data-ds-icon-class="ds-icon-md"` 20px, `ds-icon-lg` 24px.
 
-Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `menu`, `more`, `home`, `folder`, `file`, `clipboard`, `chart`, `settings`, `user`, `users`, `bell`, `trash`, `edit`, `download`, `upload`, `filter`, `calendar`, `clock`, `info`, `alert`, `check-circle`, `x-circle`, `eye`, `logout`, `sun`, `moon`, `copy`, `link`, `arrow-up`, `arrow-down`, `arrows-sort`, `columns`, `rows`, `undo`, `redo`, `save`, `pin`, `refresh`, `cart`, `tag`, `image`
+Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `chevron-left`, `chevron-right`, `menu`, `more`, `home`, `folder`, `file`, `clipboard`, `chart`, `settings`, `user`, `users`, `bell`, `trash`, `edit`, `download`, `upload`, `filter`, `calendar`, `clock`, `info`, `alert`, `check-circle`, `x-circle`, `eye`, `logout`, `sun`, `moon`, `copy`, `link`, `arrow-up`, `arrow-down`, `arrows-sort`, `columns`, `rows`, `undo`, `redo`, `save`, `pin`, `expand-all`, `collapse-all`, `refresh`, `cart`, `tag`, `image`
 
 ## Buttons
 
@@ -223,9 +223,9 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 
 ## Table
 
-**Also called:** Data table (Carbon, Material), Table (APG, Bootstrap, Ant Design), Dynamic table (Atlassian), list view, sortable table · `.ds-table-toolbar`: table toolbar, batch actions (Carbon) · `.ds-pagination`: Pagination (every system), pager · `.is-sticky`: sticky header, fixed header
+**Also called:** Data table (Carbon, Material), Table (APG, Bootstrap, Ant Design), Dynamic table (Atlassian), list view, sortable table · `.ds-table-toolbar`: table toolbar, batch actions (Carbon) · `.ds-pagination`: Pagination (every system), pager · `.is-sticky`: sticky header, fixed header · `.ds-filter-bar`: filter bar, filter row, inline filters (Carbon, Polaris IndexFilters)
 
-`data-ds-sort` on the table makes `th[aria-sort]` sortable; `data-ds-select-all` on a header checkbox selects rows. Numbers: `.is-num`.
+`data-ds-sort` on the table makes `th[aria-sort]` sortable; `data-ds-select-all` on a header checkbox selects rows. Numbers: `.is-num`. A table wider than its `.ds-table-wrap` scrolls sideways: ds.js gives the box `is-wide` while that is so (an `.is-sticky` box too, whose header then stops sticking to the page). Filter bar (`.ds-filter-bar` inside the `.ds-table-toolbar`): the filters of a list in one row above the table, for up to about four filters; the fields are small (`.ds-input-sm`), each named by an `aria-label` (a select's first option says what it filters: "ทุกสถานะ"); the clear button (`data-ds-filter-clear`) comes last and puts every field back to its first value; the table's tools (export, the tree's tools) sit after the bar, at the right. On a narrow screen the fields wrap inside the bar while the tools stay at the top right. More filters than fit in one row: a drawer and chips (the list template). Do not: stack the filters as a form above the table (labels over each field, two rows on a wide screen); write how to use the table in a paragraph above it.
 
 ```html
 <div class="ds-table-wrap">
@@ -262,22 +262,48 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 </div>
 ```
 
+```html
+<div class="ds-table-wrap">
+  <div class="ds-table-toolbar">
+    <div class="ds-filter-bar">
+      <div class="ds-input-group">
+        <span class="ds-input-icon"><i data-ds-icon="search"></i></span>
+        <input class="ds-input ds-input-sm" type="search" placeholder="ค้นหาเลขที่หรือชื่อผู้ขาย" aria-label="ค้นหาใบสั่งซื้อ">
+      </div>
+      <select class="ds-select ds-input-sm" aria-label="แผนก"><option value="">ทุกแผนก</option><option>จัดซื้อ</option><option>คลังสินค้า</option></select>
+      <select class="ds-select ds-input-sm" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option>รออนุมัติ</option><option>อนุมัติแล้ว</option></select>
+      <input class="ds-input ds-input-sm" data-ds-date aria-label="วันที่สั่งซื้อ" placeholder="วันที่สั่งซื้อ">
+      <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-filter-clear>ล้างตัวกรอง</button>
+    </div>
+    <button class="ds-btn ds-btn-sm"><i data-ds-icon="download"></i>ส่งออก</button>
+  </div>
+  <table class="ds-table">
+    <thead><tr><th>เลขที่</th><th>ผู้ขาย</th><th>แผนก</th><th>สถานะ</th><th class="is-num">ยอดรวม (บาท)</th></tr></thead>
+    <tbody>
+      <tr><td>PO-2026-0311</td><td>บริษัท สมมุติวัสดุ จำกัด</td><td>จัดซื้อ</td><td><span class="ds-badge ds-badge-warning">รออนุมัติ</span></td><td class="is-num">48,200</td></tr>
+      <tr><td>PO-2026-0312</td><td>ร้านตัวอย่างการช่าง</td><td>คลังสินค้า</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">7,950</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
 ## Tree table, split view
 
 **Also called:** tree table: Treegrid (APG), tree data (Ant Design Table), Table tree (Atlassian), expandable rows (Carbon Data table), hierarchical table, nested table · split view: master-detail, list-detail (Material canonical layout), list with preview pane
 
-Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have parents and children, 2–3 levels (4 at most), read mainly at the top level. Write every row in `<tbody>` in order with `aria-level="1|2|3"` (a row's children right after it) and give the table an `aria-label`. ds.js makes it a WAI-ARIA treegrid: `role="treegrid"` · row · gridcell, `aria-expanded` on every row that has children, a chevron and the number of direct children in the first cell, rows under a closed row hidden. States: starts with every row closed (only level 1 shows) · `aria-expanded="true"` on a row starts it open · `data-ds-tree-expand` / `data-ds-tree-collapse="#table"` buttons open or close all · `data-ds-tree-search="#table"` on a search input shows the matching rows with all their parent rows (opened, parents that do not match in muted text) and clearing it brings back what was open · `data-ds-tree-empty="#table"` on an element (a `.ds-empty`) shows when nothing matches · `.ds-table-wrap.is-sticky` keeps the header under the top bar while the page scrolls (inside a `.ds-card` or straight in the page, not inside a box that scrolls; a table wider than the screen uses `.is-scroll`, whose header sticks inside the box). Keyboard: ↑ ↓ move between rows · → opens a closed row, else goes into its cells, then cell to cell · ← closes an open row, else goes to its parent row, from a cell back left and to the row · Home / End first or last row · Ctrl+Home / Ctrl+End same from a cell · PageUp / PageDown 10 rows · Enter clicks the first link or button in the row or cell, or opens / closes a row that has none · Tab leaves the table (one stop). Put on each parent row what a reader needs without opening it: the total and a status that sums its children (a badge such as "รอตรวจ 1 จาก 2"); ds.js only adds the count. Do not: use it for one level (plain `.ds-table`), for editing many cells (DataGrid), or deeper than 4 levels (split the levels over pages); put buttons in the first cell; open every row at start on a long list; set `aria-setsize` / `aria-posinset` on rows; cut long names with an ellipsis (they wrap). Split view (`.ds-split[data-ds-split]`): a list (`.ds-split-list`) beside the detail of the picked item (`.ds-split-detail`), for going through items one by one without losing the place in the list. A row or button with `data-ds-split-select="#pane"` gets `aria-current="true"` and shows that pane; panes carry `data-ds-split-pane` (start with the empty one shown, the rest `hidden`). Under the lg breakpoint only one side shows; `.ds-split-back` with `data-ds-split-close` goes back to the list. Use a page of its own instead when the detail is long or has many sections.
+Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have parents and children, 2–3 levels (4 at most), read mainly at the top level. Write every row in `<tbody>` in order with `aria-level="1|2|3"` (a row's children right after it) and give the table an `aria-label`. ds.js makes it a WAI-ARIA treegrid: `role="treegrid"` · row · gridcell, `aria-expanded` on every row that has children, a chevron and the number of direct children in the first cell, rows under a closed row hidden. States: starts with every row closed (only level 1 shows) · `aria-expanded="true"` on a row starts it open · tools: `data-ds-tree-tools` on the table (or `<div class="ds-tree-tools" data-ds-tree-tools="#table">` placed last in the toolbar, or `ds.tree(t, {tools: true})`) puts icon buttons with a tooltip and `aria-label` at the top right of the table: (i) how to use the table (a popover; `data-ds-tree-help="#template"` on the table gives your own text, `"false"` none), expand all, collapse all · the first cell stays on one line: ds.js removes `<wbr>`, cuts the text with … (at most 40% of the box, `--ds-tree-label-max`, 22rem) and puts the whole text in a `title` when it is cut · a tree wider than its box scrolls sideways with the first column held in place · `data-ds-tree-search="#table"` on a search input shows the matching rows with all their parent rows (opened, parents that do not match in muted text) and clearing it brings back what was open · `data-ds-tree-empty="#table"` on an element (a `.ds-empty`) shows when nothing matches · `.ds-table-wrap.is-sticky` keeps the header under the top bar while the page scrolls (inside a `.ds-card` or straight in the page, not inside a box that scrolls; a table wider than the screen uses `.is-scroll`, whose header sticks inside the box). Keyboard: ↑ ↓ move between rows · → opens a closed row, else goes into its cells, then cell to cell · ← closes an open row, else goes to its parent row, from a cell back left and to the row · Home / End first or last row · Ctrl+Home / Ctrl+End same from a cell · PageUp / PageDown 10 rows · Enter clicks the first link or button in the row or cell, or opens / closes a row that has none · Tab leaves the table (one stop); the tools are Tab stops before it. Put on each parent row what a reader needs without opening it: the total and a status that sums its children (a badge such as "รอตรวจ 1 จาก 2"); ds.js only adds the count. Do not: use it for one level (plain `.ds-table`), for editing many cells (DataGrid), or deeper than 4 levels (split the levels over pages); put buttons in the first cell; open every row at start on a long list; set `aria-setsize` / `aria-posinset` on rows; make expand / collapse all text buttons, or explain the keys in a paragraph above the table (the tools have both); break codes in the first cell over lines (`<wbr>`, `<br>`). Split view (`.ds-split[data-ds-split]`): a list (`.ds-split-list`) beside the detail of the picked item (`.ds-split-detail`), for going through items one by one without losing the place in the list. A row or button with `data-ds-split-select="#pane"` gets `aria-current="true"` and shows that pane; panes carry `data-ds-split-pane` (start with the empty one shown, the rest `hidden`). Under the lg breakpoint only one side shows; `.ds-split-back` with `data-ds-split-close` goes back to the list. Use a page of its own instead when the detail is long or has many sections.
 
 ```html
 <div class="ds-table-wrap is-sticky">
   <div class="ds-table-toolbar">
-    <div class="ds-input-group" style="width: 260px">
-      <span class="ds-input-icon"><i data-ds-icon="search"></i></span>
-      <input class="ds-input ds-input-sm" type="search" placeholder="ค้นหาโครงการหรือรายการ" aria-label="ค้นหาในตารางงบประมาณ" data-ds-tree-search="#tree-budget">
+    <div class="ds-filter-bar">
+      <div class="ds-input-group">
+        <span class="ds-input-icon"><i data-ds-icon="search"></i></span>
+        <input class="ds-input ds-input-sm" type="search" placeholder="ค้นหาโครงการหรือรายการ" aria-label="ค้นหาในตารางงบประมาณ" data-ds-tree-search="#tree-budget">
+      </div>
+      <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-filter-clear>ล้างตัวกรอง</button>
     </div>
-    <span class="ds-spacer"></span>
-    <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-tree-expand="#tree-budget"><i data-ds-icon="chevron-down"></i>กางทั้งหมด</button>
-    <button class="ds-btn ds-btn-sm ds-btn-ghost" data-ds-tree-collapse="#tree-budget"><i data-ds-icon="chevron-up"></i>พับทั้งหมด</button>
+    <div class="ds-tree-tools" data-ds-tree-tools="#tree-budget"></div>
   </div>
   <table class="ds-table ds-tree-table" id="tree-budget" data-ds-tree aria-label="งบประมาณตามหน่วยงาน">
     <thead><tr><th>หน่วยงาน · โครงการ · รายการ</th><th>ผู้รับผิดชอบ</th><th>สถานะ</th><th class="is-num">งบประมาณ (บาท)</th></tr></thead>
@@ -286,7 +312,7 @@ Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have paren
       <tr aria-level="2"><td>PRJ-001 ปรับปรุงคลังสินค้า</td><td>วรรณา ศรีสุข</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">1,250,000</td></tr>
       <tr aria-level="3"><td>ติดตั้งชั้นวางสินค้า</td><td>วรรณา ศรีสุข</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">800,000</td></tr>
       <tr aria-level="3"><td>ระบบไฟส่องสว่าง</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-success">อนุมัติแล้ว</span></td><td class="is-num">450,000</td></tr>
-      <tr aria-level="2"><td>PRJ-002 ระบบบัญชีใหม่</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">3,400,000</td></tr>
+      <tr aria-level="2"><td>PRJ-002 ระบบบัญชีใหม่และเชื่อมต่อระบบคลังสินค้าทุกสาขา</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">3,400,000</td></tr>
       <tr aria-level="3"><td>ค่าลิขสิทธิ์ซอฟต์แวร์</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">2,100,000</td></tr>
       <tr aria-level="3"><td>จ้างที่ปรึกษาระบบ</td><td>ประเสริฐ มั่นคง</td><td><span class="ds-badge ds-badge-warning">รอตรวจ</span></td><td class="is-num">1,300,000</td></tr>
       <tr aria-level="1"><td>ฝ่ายขาย</td><td>กมล รุ่งเรือง</td><td><span class="ds-badge ds-badge-info">กำลังดำเนินการ 1</span></td><td class="is-num">980,000</td></tr>

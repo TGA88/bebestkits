@@ -293,6 +293,24 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
 .ds-table-wrap.is-sticky { overflow: clip; }
 .ds-card:has(.ds-table-wrap.is-sticky) { overflow: clip; } /* a card's overflow: hidden would hold the header inside the card */
 .ds-shell .ds-table-wrap.is-sticky .ds-table th { top: var(--layout-topbar); }
+/* is-wide (core.js sets it while the table is wider than its box): scroll sideways rather than cut columns off.
+   An .is-sticky box then becomes a scroll box, so its header no longer sticks to the page. */
+.ds-table-wrap.is-sticky.is-wide { overflow-x: auto; overflow-y: clip; }
+.ds-table-wrap.is-wide > .ds-table-toolbar, .ds-table-wrap.is-wide > .ds-filter-bar, .ds-table-wrap.is-wide > .ds-empty { position: sticky; left: 0; }
+
+/* ---------- filter bar: the filters of a list in one row, wrapping on narrow screens ----------
+   <div class="ds-table-toolbar">
+     <div class="ds-filter-bar"> fields (.ds-input-sm / .ds-select.ds-input-sm with an aria-label, or a
+       .ds-field with its label) · the clear button (data-ds-filter-clear) last </div>
+     the table's tools (.ds-tree-tools, export…) — they stay at the top right while the filters wrap
+   </div> */
+.ds-filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-inline); padding: var(--space-card-sm); }
+.ds-table-toolbar:has(> .ds-filter-bar) { flex-wrap: nowrap; align-items: flex-start; }
+.ds-table-toolbar > .ds-filter-bar { flex: 1 1 0; min-width: 0; padding: 0; }
+.ds-filter-bar > .ds-field, .ds-filter-bar > .ds-input, .ds-filter-bar > .ds-select, .ds-filter-bar > .ds-input-group,
+.ds-filter-bar > .ds-date { flex: 1 1 7rem; min-width: 6rem; max-width: 16rem; }
+.ds-filter-bar > .ds-input-group, .ds-filter-bar > .ds-field-wide { flex-grow: 2; max-width: 22rem; }
+.ds-filter-bar > .ds-input-group > .ds-input { width: 100%; }
 
 /* ---------- tree table: <table class="ds-table ds-tree-table" data-ds-tree> with aria-level on rows ----------
    tree.js adds role="treegrid", aria-expanded, .ds-tree-toggle / .ds-tree-spacer and .ds-tree-count. */
@@ -307,6 +325,18 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
 .ds-tree-table tr[aria-expanded="true"] .ds-tree-toggle svg { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .ds-tree-toggle svg { transition: none; } }
 .ds-tree-count { margin-left: var(--space-2); vertical-align: 1px; }
+/* the first cell: one line; .ds-tree-label (tree.js) is cut with … and gets a title when cut */
+.ds-tree-table tbody tr > :first-child { white-space: nowrap; }
+.ds-table-wrap:has(> .ds-tree-table) { container-type: inline-size; } /* the label's width follows the box, not the page */
+.ds-tree-label { display: inline-block; max-width: var(--ds-tree-label-max, 22rem); max-width: min(var(--ds-tree-label-max, 22rem), 40cqi);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+/* a tree wider than its box scrolls sideways; the first column stays in place */
+.ds-table-wrap.is-wide > .ds-tree-table tr > :first-child { position: sticky; left: 0; z-index: 1; box-shadow: var(--shadow-line-bottom), inset -1px 0 0 var(--color-border); }
+.ds-table-wrap.is-wide > .ds-tree-table thead tr > :first-child { z-index: 2; }
+:where(.ds-table-wrap.is-wide > .ds-tree-table) td:first-child, :where(.ds-table-wrap.is-wide > .ds-tree-table) tbody th:first-child { background: var(--color-surface); }
+/* the standard tools at the top right: (i) help, expand all, collapse all */
+.ds-tree-tools { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.ds-tree-help { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); font: var(--font-body); color: var(--color-body); }
 .ds-tree-table tbody tr[aria-expanded] > :first-child { font-weight: 600; }
 .ds-tree-table tbody tr.is-path td { color: var(--color-muted); }
 .ds-tree-table tbody tr:focus-visible td, .ds-tree-table td:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-focus); }
@@ -818,6 +848,7 @@ select.ds-datagrid-editor { cursor: pointer; }
   :focus-visible, .ds-input:focus, .ds-select:focus, .ds-textarea:focus, .ds-combobox-trigger:focus-visible,
   .ds-menu-item:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   .ds-tree-table tbody tr:focus-visible { outline: 3px solid Highlight; outline-offset: -3px; }
+  .ds-table-wrap.is-wide > .ds-tree-table tr > :first-child { border-right: 1px solid CanvasText; }
   .ds-tree-table td:focus-visible,
   .ds-datagrid-table :is(td, th):focus-visible, .ds-datagrid-table :is(td, th):focus { outline: 2px solid Highlight; outline-offset: -2px; }
 

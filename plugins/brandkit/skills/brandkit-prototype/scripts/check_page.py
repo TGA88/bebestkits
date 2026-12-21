@@ -8,7 +8,8 @@ unknown icon names, var(--…) tokens that do not exist, broken JSON in data-ds-
 data-ds-datagrid, no <html lang>.
 Warnings (fix unless there is a reason): raw colors (#hex, rgb(), hsl()) or px font sizes in
 styles, which do not follow the brand or dark mode; a badge, count or chip with no text and no
-aria-label, whose status would be shown by color alone (high contrast mode drops the color).
+aria-label, whose status would be shown by color alone (high contrast mode drops the color); expand /
+collapse all of a tree as text buttons (the tree has standard icon tools).
 Your own components (references/custom-components.md): classes start with x- and live in a linked
 brandkit/ext.css (or the page's <style>). The same checks run on ext.css: tokens must exist,
 no raw colors or px font sizes, and no new ds-* classes (ds- belongs to the kit).
@@ -68,6 +69,18 @@ def check_status_text(html: str, warnings: list) -> None:
         if not re.sub(r"<[^>]*>|&nbsp;|\s", "", content):
             warnings.append(f"line {line_of(html, m.start())}: <{tag} class=\"{m.group(3)}\"> has no text — "
                             "a status needs words (or an aria-label on an icon), not color alone")
+
+
+def check_tree_buttons(html: str, warnings: list) -> None:
+    """Expand all / collapse all as text buttons: the tree has standard icon tools (data-ds-tree-tools)."""
+    for m in re.finditer(r'<(button|a)\b([^>]*\bdata-ds-tree-(?:expand|collapse)\b[^>]*)>(.*?)</\1>', html, re.S):
+        content = m.group(3)
+        if re.search(r"['`+]|\$\{", content):
+            continue  # built in a script
+        if re.sub(r"<[^>]*>|&nbsp;|\s", "", content):
+            warnings.append(f"line {line_of(html, m.start())}: expand / collapse all as a text button — use the tree's "
+                            "tools (data-ds-tree-tools on the table, or a .ds-tree-tools box): icon buttons with "
+                            "a tooltip at the top right of the table")
 
 
 def check(page: Path) -> tuple:
@@ -146,6 +159,7 @@ def check(page: Path) -> tuple:
         check_styles(text, lambda pos, path=path, text=text: f"{path.name} line {line_of(text, pos)}", warnings)
 
     check_status_text(html, warnings)
+    check_tree_buttons(html, warnings)
 
     # JSON configs
     for attr in ["data-ds-chart", "data-ds-datagrid"]:

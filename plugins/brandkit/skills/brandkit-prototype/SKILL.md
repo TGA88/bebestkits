@@ -56,6 +56,7 @@ This copies the brand files into `brandkit/<brand>/` (once) and writes the page.
 | `form` | create / edit: wizard with steps, required checks, review step, result dialog |
 | `dashboard` | KPI tiles + line, bar, donut charts |
 | `grid` | editing many rows: DataGrid with sort, filters, cell editing, save bar |
+| `tree` | rows with parents and children: one-row filter bar, tree table with its tools (help, expand / collapse all) |
 
 Starting from a template matters: the shell, spacing and script order are already right, and the
 example content shows the intended density. Replace all of the sample content with the user's
@@ -104,15 +105,19 @@ Guidelines, and why they matter:
 - **Pick the right component:**
   - Read-only list: `.ds-table`. Editing many rows in place: DataGrid (`data-ds-datagrid`).
   - Rows with parents and children (2–3 levels, such as department → project → item): tree table
-    (`data-ds-tree`), collapsed at the top level, with expand / collapse all, never a flat table.
+    (`data-ds-tree`), collapsed at the top level, never a flat table. Expand / collapse all and
+    how-to-use come from the tree's own tools (`data-ds-tree-tools`: icon buttons with tooltips and
+    an (i) help popover at the top right), not text buttons or a paragraph above the table.
     Going through items one by one beside the list: split view (`data-ds-split`). A long list that
     scrolls with the page: `.ds-table-wrap.is-sticky`.
   - Long option lists, or several choices: `<select data-ds-combobox>` (`multiple`). 2–4 choices
     that need explaining: radio cards. On/off: switch.
   - One date: `data-ds-date`. A period: `data-ds-date-range` (presets on for reports and filters,
     `data-ds-presets="false"` for bookings).
-  - Many filters: a drawer (`.ds-dialog.ds-drawer`) plus chips above the table. One or two: chips
-    in the table toolbar.
+  - Filters of a list: up to about four in one row above the table (`.ds-filter-bar` inside
+    `.ds-table-toolbar`, compact fields with an `aria-label`, `data-ds-filter-clear` last, the
+    table's tools at the right); it wraps on narrow screens. More than that: a drawer
+    (`.ds-dialog.ds-drawer`) plus chips above the table.
   - Long create flows: wizard (`data-ds-wizard`). Short ones: a dialog.
   - A long form or detail page in parts that open and close: accordion (`.ds-accordion` of
     `<details class="ds-collapse">`). One part to show or hide: `<details class="ds-collapse">`.
@@ -180,7 +185,8 @@ python3 <skill>/scripts/check_page.py approvals.html
 ```
 
 It reports unknown `ds-*` classes, unknown icons, undefined `var(--…)` tokens, raw colors and px
-font sizes, badges / counts / chips with no text, broken chart / grid JSON and missing kit files,
+font sizes, badges / counts / chips with no text, tree expand / collapse as text buttons, broken
+chart / grid JSON and missing kit files,
 and runs the same checks on a linked `brandkit/ext.css`. Fix everything it reports as an error.
 
 If a browser tool is available, look at the page (`python3 -m http.server` in the project folder,

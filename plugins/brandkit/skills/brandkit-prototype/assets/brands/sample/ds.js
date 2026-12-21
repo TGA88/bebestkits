@@ -17,6 +17,10 @@
    data-ds-segmented                .ds-segmented group: one pressed button at a time
    data-ds-select-all               checkbox in a table header that checks every row checkbox
    data-ds-sort                     on a .ds-table: click a th[aria-sort] to sort that column
+   data-ds-filter-clear             button in a .ds-filter-bar: empties its fields (and tells the
+                                    select search, date pickers and tree search they changed)
+   .ds-table-wrap                   gets is-wide while its table is wider than the box; a wide
+                                    .is-sticky table then scrolls sideways instead of being cut off
    A trigger with aria-disabled="true" or class is-loading does nothing (keyboard included).
    Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
@@ -76,6 +80,8 @@
     redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
     save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
     pin: '<path d="M9 4h6l-1 6 4 4H6l4-4zM12 14v7"/>',
+    'expand-all': '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+    'collapse-all': '<path d="M8 4l4 4 4-4M8 20l4-4 4 4"/>',
     refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
     cart: '<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
     tag: '<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
@@ -451,7 +457,46 @@
   });
 
   // other kit files register enhancers here: ds._enhancers.push(root => …)
-  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles];
+  // ---- table boxes: is-wide while the table needs more room than the box (sideways scroll, sticky first column)
+  const wideObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+    entries.forEach(en => { const w = en.target.closest('.ds-table-wrap'); if (w) markWide(w); });
+  }) : null;
+  function markWide(w) {
+    const t = w.querySelector(':scope > table, :scope > .ds-table');
+    if (t) w.classList.toggle('is-wide', t.scrollWidth > w.clientWidth + 1);
+  }
+  function initTableWraps(root) {
+    root.querySelectorAll('.ds-table-wrap').forEach(w => {
+      markWide(w);
+      const t = w.querySelector(':scope > table, :scope > .ds-table');
+      if (wideObserver && t && !w.dataset.dsWatched) { w.dataset.dsWatched = ''; wideObserver.observe(w); wideObserver.observe(t); }
+    });
+  }
+
+  // ---- filter bar: data-ds-filter-clear empties the bar's fields
+  function clearFilters(bar) {
+    const fire = (el, type) => el.dispatchEvent(new Event(type, { bubbles: true }));
+    bar.querySelectorAll('input, select, textarea').forEach(f => {
+      if (f.type === 'button' || f.type === 'submit' || f.type === 'file') return;
+      if (f.type === 'checkbox' || f.type === 'radio') { if (f.checked !== f.defaultChecked) { f.checked = f.defaultChecked; fire(f, 'change'); } return; }
+      if (f.tagName === 'SELECT') {
+        [...f.options].forEach(o => { o.selected = f.multiple ? false : o.defaultSelected; });
+        if (!f.multiple && ![...f.options].some(o => o.defaultSelected) && f.options.length) f.selectedIndex = 0;
+        fire(f, 'change'); f.dispatchEvent(new Event('ds-sync'));
+        return;
+      }
+      if (f.value === '') return;
+      f.value = '';
+      fire(f, 'input'); fire(f, 'change');
+      if (f.closest('.ds-date') && f.type !== 'hidden') f.dispatchEvent(new CustomEvent('ds-change', { bubbles: true, detail: { value: '' } }));
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-ds-filter-clear]');
+    if (b && !b.closest('[aria-disabled="true"]')) { const bar = b.closest('.ds-filter-bar, .ds-table-toolbar'); if (bar) clearFilters(bar); }
+  });
+
+  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles, initTableWraps];
   function init(root) { enhancers.forEach(fn => fn(root || document)); }
   initTheme();
   window.ds = { toast, confirm, open, close, setTheme, busy, icon, icons: Object.keys(ICONS), init, renderIcons,
@@ -2628,15 +2673,26 @@
         ← collapse, else parent row, else previous cell · Home End first / last row (in a cell: first /
         last cell) · Ctrl+Home Ctrl+End first / last row · PageUp PageDown 10 rows · Enter clicks the first
         link or button of the row or cell (a row without one toggles) · Tab leaves the table.
-   data-ds-tree-expand="#table"     button that expands every row
-   data-ds-tree-collapse="#table"   button that collapses every row
+        The first cell stays on one line: its text (codes included, <wbr> removed) is cut with … and
+        gets a title with the whole text when it is cut. That column stays in place (sticky) while
+        a table wider than its box scrolls sideways.
+   data-ds-tree-tools               on the table: put the standard tools at the top right of the table
+                                    (the end of its .ds-table-toolbar, or a new one above it): (i) help,
+                                    expand all, collapse all, as icon buttons with a tooltip and aria-label
+   <div class="ds-tree-tools" data-ds-tree-tools="#table"></div>
+                                    the same tools, placed by the page (usually last in its toolbar)
+   data-ds-tree-help="false"        on the table: no (i) button · data-ds-tree-help="#id": the (i) shows the
+                                    content of that element (a <template>) instead of the kit's own help
+   data-ds-tree-expand="#table"     a button of your own that expands every row (prefer the tools)
+   data-ds-tree-collapse="#table"   a button of your own that collapses every row
    data-ds-tree-search="#table"     input: shows the rows that contain the text and every parent row above
                                     them (opened; parents that do not match get .is-path); clearing it
                                     brings back the rows that were open before the search
    data-ds-tree-empty="#table"      element shown only while a search matches nothing
    Event: "ds-toggle" on the row, detail {expanded}.
-   API: ds.tree(table) -> {expand(row), collapse(row), toggle(row), expandAll(), collapseAll(),
-   search(text), refresh()} · call refresh() (or ds.init) after adding or removing rows.
+   API: ds.tree(table, {tools: true, help: false | '#id'}) -> {expand(row), collapse(row), toggle(row),
+   expandAll(), collapseAll(), search(text), refresh()} · tools adds the standard tools like
+   data-ds-tree-tools · call refresh() (or ds.init) after adding or removing rows.
 
    <div class="ds-split" data-ds-split>
         .ds-split-list beside .ds-split-detail; under --breakpoint-lg only one shows at a time
@@ -2652,9 +2708,20 @@
   'use strict';
   const ds = window.ds;
   const TEXT = {
-    th: { children: n => `${n} รายการย่อย` },
-    en: { children: n => `${n} ${n === 1 ? 'item' : 'items'} inside` },
+    th: {
+      children: n => `${n} รายการย่อย`, expand: 'กางทั้งหมด', collapse: 'พับทั้งหมด', help: 'วิธีใช้ตาราง',
+      tips: ['คลิก › หน้าแถว เพื่อเปิดหรือปิดรายการย่อย', 'ปุ่มกางทั้งหมด / พับทั้งหมด อยู่ข้างปุ่มนี้',
+        'แป้นพิมพ์: ↑ ↓ เลื่อนแถว · → เปิดแถว · ← ปิดแถวหรือไปที่แถวแม่ · Enter กดลิงก์หรือปุ่มในแถว'],
+      searchTip: 'ค้นหาแล้วจะเห็นแถวแม่ของรายการที่ตรงด้วย ล้างช่องค้นหาเพื่อกลับไปเหมือนเดิม',
+    },
+    en: {
+      children: n => `${n} ${n === 1 ? 'item' : 'items'} inside`, expand: 'Expand all', collapse: 'Collapse all', help: 'How to use this table',
+      tips: ['Click › at the start of a row to open or close the items inside', 'Expand all / Collapse all are next to this button',
+        'Keyboard: ↑ ↓ move between rows · → open a row · ← close it or go to its parent · Enter clicks the link or button in the row'],
+      searchTip: 'A search also shows the parent rows of what it finds; clear it to go back',
+    },
   };
+  let seq = 0;
   const text = el => {
     const l = (el.closest('[data-ds-locale]')?.getAttribute('data-ds-locale') || document.documentElement.lang || 'th');
     return TEXT[l.slice(0, 2)] || TEXT.th;
@@ -2706,6 +2773,7 @@
         lead.className = 'ds-tree-spacer';
       }
       first.prepend(lead);
+      label(first);
       const auto = first.querySelector(':scope > .ds-tree-count[data-auto]');
       if (auto) auto.remove();
       if (kids && counts && !first.querySelector(':scope > .ds-tree-count')) {
@@ -2718,6 +2786,70 @@
     });
     if (!all.some(r => r.tabIndex === 0) && all[0]) all[0].tabIndex = 0;
     show(t);
+  }
+
+  // ---- the first cell's text on one line in .ds-tree-label (cut with … , title when cut)
+  function label(cell) {
+    cell.querySelectorAll('wbr').forEach(w => w.remove());
+    let lab = cell.querySelector(':scope > .ds-tree-label');
+    if (!lab) {
+      lab = document.createElement('span');
+      lab.className = 'ds-tree-label';
+      [...cell.childNodes].filter(n => !(n.nodeType === 1 && n.matches('.ds-tree-toggle, .ds-tree-spacer, .ds-tree-count')))
+        .forEach(n => lab.append(n));
+      const count = cell.querySelector(':scope > .ds-tree-count');
+      cell.insertBefore(lab, count);
+    }
+  }
+  function titles(t) {
+    rows(t).forEach(tr => {
+      const lab = !tr.hidden && tr.cells[0] && tr.cells[0].querySelector(':scope > .ds-tree-label');
+      if (!lab) return;
+      const cut = lab.scrollWidth > lab.clientWidth + 1;
+      if (cut) { lab.title = lab.textContent.replace(/\s+/g, ' ').trim(); lab.dataset.dsCut = ''; }
+      else if (lab.hasAttribute('data-ds-cut')) { lab.removeAttribute('title'); delete lab.dataset.dsCut; }
+    });
+  }
+  const titleObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(en => en.forEach(x => titles(x.target))) : null;
+
+  // ---- the standard tools: (i) help, expand all, collapse all
+  function tools(t, box, opts = {}) {
+    if (box && box.dataset.dsTreeDone !== undefined) return;
+    if (!t.id) t.id = 'ds-tree-' + (++seq);
+    const tx = text(t), id = '#' + t.id;
+    const helpAttr = opts.help !== undefined ? opts.help : t.getAttribute('data-ds-tree-help');
+    if (!box) {
+      if (document.querySelector(`[data-ds-tree-tools="${id}"]`)) return;
+      let bar = t.previousElementSibling;
+      if (!bar || !bar.classList.contains('ds-table-toolbar')) {
+        bar = document.createElement('div');
+        bar.className = 'ds-table-toolbar';
+        t.before(bar);
+      }
+      box = document.createElement('div');
+      box.className = 'ds-tree-tools';
+      box.setAttribute('data-ds-tree-tools', id); // so a second call (or ds.init) finds it
+      bar.append(box);
+    }
+    box.classList.add('ds-tree-tools');
+    box.dataset.dsTreeDone = '';
+    if (!box.hasAttribute('role')) box.setAttribute('role', 'group');
+    if (!box.hasAttribute('aria-label')) box.setAttribute('aria-label', t.getAttribute('aria-label') || tx.help);
+    const btn = (attr, icon, name) => `<button type="button" class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" ${attr}="${id}" aria-label="${ds._esc(name)}" data-ds-tooltip="${ds._esc(name)}">${ds.icon(icon)}</button>`;
+    let help = '';
+    if (helpAttr !== false && helpAttr !== 'false') {
+      let body;
+      const src = helpAttr && document.querySelector(helpAttr);
+      if (src) body = src.tagName === 'TEMPLATE' ? src.innerHTML : src.innerHTML;
+      else {
+        const searchable = !!document.querySelector(`[data-ds-tree-search="${id}"]`);
+        body = '<ul class="ds-tree-help">' + tx.tips.concat(searchable ? [tx.searchTip] : []).map(x => '<li>' + ds._esc(x) + '</li>').join('') + '</ul>';
+      }
+      const pid = t.id + '-help';
+      help = `<div class="ds-dropdown"><button type="button" class="ds-btn ds-btn-ghost ds-btn-icon ds-btn-sm" data-ds-popover aria-expanded="false" aria-controls="${pid}" aria-label="${ds._esc(tx.help)}" data-ds-tooltip="${ds._esc(tx.help)}">${ds.icon('info')}</button>` +
+        `<div class="ds-popover ds-menu-end" id="${pid}" role="note" aria-label="${ds._esc(tx.help)}"><div class="ds-popover-title">${ds._esc(tx.help)}</div>${body}</div></div>`;
+    }
+    box.innerHTML = help + btn('data-ds-tree-expand', 'expand-all', tx.expand) + btn('data-ds-tree-collapse', 'collapse-all', tx.collapse);
   }
 
   // ---- which rows show: every parent above is open; while searching, also a match, a parent of one, or under one
@@ -2736,6 +2868,7 @@
       tr.classList.toggle('is-path', !!q && path.has(tr) && !match.has(tr));
       stack.push({ L, open: tr.getAttribute('aria-expanded') !== 'false', match: match.has(tr) });
     });
+    requestAnimationFrame(() => titles(t));
     document.querySelectorAll('[data-ds-tree-empty]').forEach(el => {
       if (tableOf(el.getAttribute('data-ds-tree-empty')) === t) el.hidden = !(q && match.size === 0);
     });
@@ -2841,10 +2974,11 @@
     }
   });
 
-  function tree(sel) {
+  function tree(sel, opts) {
     const t = tableOf(sel);
     if (!t) return null;
     if (!t.hasAttribute('role')) refresh(t);
+    if (opts && opts.tools) tools(t, null, opts);
     return {
       expand: r => setOpen(t, r, true), collapse: r => setOpen(t, r, false),
       toggle: r => setOpen(t, r, r.getAttribute('aria-expanded') !== 'true'),
@@ -2896,6 +3030,11 @@
   ds._enhancers.push(root => {
     root.querySelectorAll('table[data-ds-tree]').forEach(t => {
       refresh(t);
+      if (titleObserver && !t.dataset.dsTitles) { t.dataset.dsTitles = ''; titleObserver.observe(t); }
+      document.querySelectorAll('[data-ds-tree-tools]').forEach(box => {
+        if (box !== t && tableOf(box.getAttribute('data-ds-tree-tools')) === t) tools(t, box);
+      });
+      if (t.hasAttribute('data-ds-tree-tools') && t.getAttribute('data-ds-tree-tools') !== 'false') tools(t, null);
       document.querySelectorAll('[data-ds-tree-search]').forEach(inp => {
         if (tableOf(inp.getAttribute('data-ds-tree-search')) === t && inp.value) search(t, inp.value);
       });
