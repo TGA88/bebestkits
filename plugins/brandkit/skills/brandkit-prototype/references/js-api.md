@@ -52,6 +52,12 @@ Brandkit forms: combobox, character counter, upload, wizard, result dialog.
   <div data-ds-upload data-accept=".pdf,.xlsx" data-max-files="5" data-max-size="25">   (MB; upload is simulated)
                                                a rejected file shows its reason until the next files are added
   <div data-ds-wizard>                         .ds-steps + [data-ds-step] panels + data-ds-next / data-ds-prev / data-ds-finish
+  <input type="radio" required data-err-required="เลือกประเภทบัญชี">   on any one radio of a group: when the group is
+                                               checked (wizard Next, form submit, checkValidity()) with nothing
+                                               chosen, the kit writes this text in the group's .ds-error (from
+                                               aria-describedby of the radiogroup / fieldset or a radio, else the
+                                               .ds-error next to the group, else a new one) and marks the group
+                                               aria-invalid; choosing a radio or form.reset() clears it
   ds.result({type: 'success'|'error'|'warning', title, message, ok}) -> Promise
 ```
 

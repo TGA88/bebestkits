@@ -78,8 +78,15 @@ Each component lists:
   - `role="switch"` on the switch's `<input type="checkbox">`;
   - the name from the wrapping `<label>`;
   - groups in `<fieldset class="ds-fieldset"><legend>`.
+- **Required radio group:** put `required` and `data-err-required="<what to choose>"` on any one radio of the group. When the group is checked with nothing chosen (wizard Next, a form submit, or `checkValidity()` on the form or a radio), the kit:
+  - writes that text in the group's `.ds-error`: the one named by `aria-describedby` of the `role="radiogroup"` / `<fieldset>` or of a radio, else the `.ds-error` next to the group, else a new one placed after the group and added to its `aria-describedby`;
+  - sets `aria-invalid="true"` on every radio of the group and on its `role="radiogroup"`;
+  - clears the text and `aria-invalid` when a radio is chosen or the form is reset.
+  The message is written after the page's own click handlers, so it replaces a message the page wrote on the same Next or submit. Without `data-err-required` the kit writes nothing.
 - **Focus:** native.
-- **Don't:** build a switch from a `<div>`. It must stay a real checkbox.
+- **Don't:**
+  - build a switch from a `<div>`. It must stay a real checkbox.
+  - write a radio group's error from your own per-radio loop: the radios without `data-err-required` fall back to a generic message, and the last radio checked wins. Let the kit write it from `data-err-required`.
 
 ## Dialog `.ds-dialog` · drawer `.ds-dialog.ds-drawer`
 

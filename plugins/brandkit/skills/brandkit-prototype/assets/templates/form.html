@@ -76,11 +76,12 @@
         </div>
         <div class="ds-field ds-span-2">
           <span class="ds-label is-required" id="w-type-label">ประเภทโครงการ</span>
-          <div class="ds-radio-cards" role="radiogroup" aria-labelledby="w-type-label">
-            <label class="ds-radio-card"><input type="radio" name="type" value="new" required checked><span>ลงทุนใหม่<small>สร้าง ซื้อ หรือขยาย</small></span></label>
+          <div class="ds-radio-cards" role="radiogroup" aria-labelledby="w-type-label" aria-describedby="w-type-err">
+            <label class="ds-radio-card"><input type="radio" name="type" value="new" required data-err-required="เลือกประเภทโครงการ" checked><span>ลงทุนใหม่<small>สร้าง ซื้อ หรือขยาย</small></span></label>
             <label class="ds-radio-card"><input type="radio" name="type" value="improve"><span>ปรับปรุง<small>ของเดิมให้ดีขึ้น</small></span></label>
             <label class="ds-radio-card"><input type="radio" name="type" value="maintain"><span>บำรุงรักษา<small>ซ่อม เปลี่ยนตามรอบ</small></span></label>
           </div>
+          <span class="ds-error" id="w-type-err" hidden></span>
         </div>
         <div class="ds-field ds-span-2">
           <label class="ds-label" for="w-desc">รายละเอียด</label>

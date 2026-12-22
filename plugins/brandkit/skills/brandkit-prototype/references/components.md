@@ -122,7 +122,7 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
 
 **Also called:** `.ds-input`: text field (Material, Atlassian), text input (Carbon), form control (Bootstrap), Input (Ant Design) · `.ds-textarea`: text area · `.ds-select`: Select (every system), native select · `.ds-switch`: Switch (APG, Material, Bootstrap, Ant Design), Toggle (Carbon, Atlassian) · `.ds-check`: checkbox, radio button · `.ds-input-group`: input group (Bootstrap), addon before / after (Ant Design), prefix / suffix · `.ds-hint` / `.ds-error`: helper text (Carbon), supporting text (Material), helper / error message (Atlassian), form text / invalid feedback (Bootstrap) · `.ds-fieldset`: fieldset, form group · `.ds-form-grid`: form layout · `.ds-radio-cards` (in the form template): radio tile (Carbon), selectable card
 
-`.ds-form-grid` is 2 columns from 768px; `.ds-span-2` takes the whole row. Invalid: `aria-invalid="true"` or `.is-invalid`.
+`.ds-form-grid` is 2 columns from 768px; `.ds-span-2` takes the whole row. Invalid: `aria-invalid="true"` or `.is-invalid`. A required radio group: `data-err-required` on any one radio, and the kit writes that text in the group's `.ds-error` when nothing is chosen.
 
 ```html
 <div class="ds-form-grid">
@@ -160,11 +160,12 @@ Names: `search`, `plus`, `minus`, `x`, `check`, `chevron-down`, `chevron-up`, `c
     <label class="ds-check"><input type="checkbox"><span>SMS</span></label>
     <label class="ds-check"><input type="checkbox" disabled><span>LINE (ยังไม่เปิด)</span></label>
   </fieldset>
-  <fieldset class="ds-fieldset">
+  <fieldset class="ds-fieldset" aria-describedby="f-prio-err">
     <legend>ความสำคัญ</legend>
-    <label class="ds-check"><input type="radio" name="prio" checked><span>ปกติ</span></label>
-    <label class="ds-check"><input type="radio" name="prio"><span>ด่วน</span></label>
+    <label class="ds-check"><input type="radio" name="prio" value="normal" required data-err-required="เลือกความสำคัญ"><span>ปกติ</span></label>
+    <label class="ds-check"><input type="radio" name="prio" value="urgent"><span>ด่วน</span></label>
     <label class="ds-switch"><input type="checkbox" role="switch" checked><span>เปิดใช้งาน</span></label>
+    <span class="ds-error" id="f-prio-err" hidden></span>
   </fieldset>
   <div class="ds-field">
     <label class="ds-label" for="f-dis">รหัส (สร้างอัตโนมัติ)</label>

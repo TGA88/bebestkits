@@ -3,6 +3,29 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.4.4 — 2026-12-22
+
+- Required radio group: put `data-err-required="<what to choose>"` on any one radio of the group, and
+  when the group is checked with nothing chosen (wizard Next, a form submit, `checkValidity()`) the
+  kit writes that text in the group's `.ds-error` and sets `aria-invalid` on the group. Choosing a
+  radio or resetting the form clears it. Before, a page that checked its radios one by one showed the
+  generic message of the last radio ("กรอกช่องนี้") instead of the group's own. The kit's text is
+  written after the page's click handlers, so it replaces such a message. references/behaviour.md
+  says how the error element is found, and not to write a group's error from a per-radio loop.
+- The form template's project type and the catalog's priority group use it.
+- Eval cases: kanban asks that a request not yet approved cannot move to the ordered column (new
+  assertion: refused, with a reason that is announced); online-shop has two new assertions (exactly
+  1,000 baht ships free and the cart page agrees with checkout; secondary text in dark mode keeps a
+  4.5:1 contrast). Eval runs use their own headless Chrome, not a shared browser pane.
+- Eval round 9 followed `standards/skill/references/eval-round.md` in full: all 10 cases, both
+  configs run afresh, nothing skipped. Every run and grader used its own headless
+  Chrome. Result: with the skill 117/119 (98.3%), without 92/119 (77.3%). The two with-skill
+  misses are choices the runs made, not kit bugs: the read-feedback reply left one reviewer
+  disagreement only in summary.md, and the tree page hid two columns beside the open panel instead
+  of letting the table scroll. The radio-group message now passes in the vendor wizard. The three
+  new assertions pass in both configs. Tokens: runs 2.62M, graders 1.16M, orchestration about 0.2M,
+  about 4.0M in all.
+
 ## 1.4.3 — 2026-12-22
 
 - Phone layout (under the md breakpoint, 768px): the page gutter and the padding of cards in the page

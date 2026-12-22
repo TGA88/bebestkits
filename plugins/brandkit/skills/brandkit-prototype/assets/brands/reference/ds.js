@@ -529,6 +529,12 @@
    <div data-ds-upload data-accept=".pdf,.xlsx" data-max-files="5" data-max-size="25">   (MB; upload is simulated)
                                                 a rejected file shows its reason until the next files are added
    <div data-ds-wizard>                         .ds-steps + [data-ds-step] panels + data-ds-next / data-ds-prev / data-ds-finish
+   <input type="radio" required data-err-required="เลือกประเภทบัญชี">   on any one radio of a group: when the group is
+                                                checked (wizard Next, form submit, checkValidity()) with nothing
+                                                chosen, the kit writes this text in the group's .ds-error (from
+                                                aria-describedby of the radiogroup / fieldset or a radio, else the
+                                                .ds-error next to the group, else a new one) and marks the group
+                                                aria-invalid; choosing a radio or form.reset() clears it
    ds.result({type: 'success'|'error'|'warning', title, message, ok}) -> Promise
 */
 (function () {
@@ -847,6 +853,62 @@
     });
     show(cur);
   }
+
+  // ======================= radio group error =======================
+  // One message for the whole group, from data-err-required on any of its radios. The invalid event
+  // fires on every radio of the group, after the page's own click handlers, so this text is the last word.
+  function radiosOf(r) {
+    const all = r.form ? [...r.form.elements] : [...document.querySelectorAll('input[type="radio"]')].filter(x => !x.form);
+    return all.filter(x => x.type === 'radio' && x.name === r.name);
+  }
+  function groupBox(radios) {
+    return radios[0].closest('[role="radiogroup"], fieldset');
+  }
+  function groupError(radios, make) {
+    const box = groupBox(radios);
+    const ids = [box, ...radios].filter(Boolean).map(el => el.getAttribute('aria-describedby') || '').join(' ').split(/\s+/).filter(Boolean);
+    for (const id of ids) { const el = document.getElementById(id); if (el && el.classList.contains('ds-error')) return el; }
+    if (box) {
+      const near = box.querySelector(':scope > .ds-error') || (box.parentElement && box.parentElement.querySelector(':scope > .ds-error'));
+      if (near) return near;
+    }
+    if (!make) return null;
+    const err = document.createElement('span');
+    err.className = 'ds-error';
+    err.id = nextId('ds-radio-err');
+    const owners = box ? [box] : radios;
+    owners.forEach(el => el.setAttribute('aria-describedby', ((el.getAttribute('aria-describedby') || '') + ' ' + err.id).trim()));
+    const after = box || radios[radios.length - 1].closest('label') || radios[radios.length - 1];
+    after.after(err);
+    return err;
+  }
+  function markGroup(radios, msg) {
+    const box = groupBox(radios);
+    radios.forEach(x => x.setAttribute('aria-invalid', String(!!msg)));
+    if (box && box.getAttribute('role') === 'radiogroup') box.setAttribute('aria-invalid', String(!!msg));
+    const err = groupError(radios, !!msg);
+    if (!err) return;
+    if (msg) { err.textContent = msg; err.hidden = false; err.dataset.dsGroupErr = '1'; }
+    else if (err.dataset.dsGroupErr) { err.textContent = ''; err.hidden = true; delete err.dataset.dsGroupErr; }
+  }
+  document.addEventListener('invalid', e => {
+    const r = e.target;
+    if (r.type !== 'radio' || !r.name || !r.validity.valueMissing) return;
+    const radios = radiosOf(r);
+    const msg = radios.map(x => x.dataset.errRequired).find(Boolean);
+    if (msg) markGroup(radios, msg);
+  }, true);
+  document.addEventListener('change', e => {
+    const r = e.target;
+    if (r.type !== 'radio' || !r.name) return;
+    const radios = radiosOf(r);
+    if (radios.some(x => x.dataset.errRequired)) markGroup(radios, '');
+  });
+  document.addEventListener('reset', e => {
+    if (e.defaultPrevented) return;
+    const names = new Set([...e.target.elements].filter(x => x.type === 'radio' && x.name && x.dataset.errRequired).map(x => x.name));
+    names.forEach(n => markGroup([...e.target.elements].filter(x => x.type === 'radio' && x.name === n), ''));
+  });
 
   // ======================= result dialog =======================
   const RESULT_ICON = { success: 'check', error: 'x', warning: 'alert' };
