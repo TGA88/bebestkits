@@ -133,7 +133,7 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
 .ds-card-header { display: flex; align-items: center; gap: var(--space-inline); margin-bottom: var(--space-form-gap); }
 .ds-card-header > :first-child { margin-right: auto; }
 .ds-card-title { font: var(--font-title); color: var(--color-heading); }
-.ds-card-footer { display: flex; justify-content: flex-end; gap: var(--space-inline); margin-top: var(--space-card);
+.ds-card-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline); margin-top: var(--space-card);
   padding-top: var(--space-form-gap); box-shadow: inset 0 1px 0 var(--color-border); }
 .ds-card-flush > .ds-card-header { padding: var(--space-card) var(--space-card) 0; }
 .ds-card-accent { background: var(--color-surface-accent); box-shadow: none; }
@@ -213,7 +213,7 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
   .ds-span-2 { grid-column: span 2; }
   .ds-span-all { grid-column: 1 / -1; }
 }
-.ds-form-actions { display: flex; justify-content: flex-end; gap: var(--space-inline); margin-top: var(--space-section); }
+.ds-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline); margin-top: var(--space-section); }
 .ds-check { display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer; font: var(--font-body); color: var(--color-body); }
 .ds-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--color-primary); cursor: pointer; flex: none; }
 .ds-check input:disabled, .ds-check input:disabled + span { cursor: not-allowed; color: var(--color-disabled); }
@@ -400,7 +400,7 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
 .ds-dialog-header { display: flex; align-items: center; gap: var(--space-inline); padding: var(--space-card) var(--space-card) var(--space-4); }
 .ds-dialog-title { font: var(--font-title-lg); color: var(--color-heading); margin-right: auto; }
 .ds-dialog-body { padding: 0 var(--space-card); overflow: auto; flex: 1; }
-.ds-dialog-footer { display: flex; justify-content: flex-end; gap: var(--space-inline); padding: var(--space-card); }
+.ds-dialog-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-inline); padding: var(--space-card); }
 .ds-drawer { margin: 0 0 0 auto; height: 100vh; max-height: 100vh; width: min(480px, 100vw); border-radius: 0; }
 .ds-drawer .ds-dialog-footer { box-shadow: inset 0 1px 0 var(--color-border); }
 
@@ -663,9 +663,19 @@ a.ds-file-name:hover { color: var(--color-link); text-decoration: underline; }
 /* ---------- wizard: [data-ds-wizard] with .ds-steps, [data-ds-step] panels, data-ds-next / data-ds-prev ---------- */
 .ds-wizard { display: flex; flex-direction: column; gap: var(--space-section); }
 .ds-wizard [data-ds-step][hidden] { display: none; }
-.ds-wizard-footer { position: sticky; bottom: 0; z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-inline);
-  padding: var(--space-4) var(--space-card); background: var(--color-surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-bar); }
-.ds-wizard-footer > .ds-wizard-progress { margin-right: auto; color: var(--color-muted); font: var(--font-caption); }
+/* the bar wraps instead of growing wider than the screen: buttons that do not fit go to the next
+   row, at the right, each keeping its full width (4–5 buttons on a phone) */
+.ds-wizard-footer { position: sticky; bottom: 0; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: flex-end; gap: var(--space-inline); padding: var(--space-4) var(--space-card); background: var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-bar); }
+.ds-wizard-footer > .ds-wizard-progress { margin-right: auto; color: var(--color-muted); font: var(--font-caption); white-space: nowrap; }
+.ds-card-footer > .ds-btn, .ds-form-actions > .ds-btn, .ds-dialog-footer > .ds-btn, .ds-wizard-footer > .ds-btn { flex: none; max-width: 100%; }
+.ds-wizard-footer > .ds-spacer { display: none; }  /* the progress text already pushes the buttons right */
+@media (max-width: 767px) {
+  /* phone: step text on its own row, then the buttons fill their rows (two a row for 4 buttons) */
+  .ds-wizard-footer > .ds-wizard-progress { flex-basis: 100%; }
+  .ds-wizard-footer > .ds-btn { flex: 1 0 auto; }
+}
 
 /* ---------- chart (ds.chart / data-ds-chart) ---------- */
 .ds-chart { position: relative; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }

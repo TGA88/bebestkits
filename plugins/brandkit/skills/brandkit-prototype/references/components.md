@@ -413,7 +413,7 @@ Tree table (`data-ds-tree` on a `.ds-table.ds-tree-table`): rows that have paren
 
 **Also called:** dialog: Modal (Bootstrap, Carbon, Ant Design), modal dialog (Atlassian, APG), Dialog (Material), popup · `ds.confirm()`: alert dialog (APG), confirm dialog, Modal.confirm (Ant Design), danger modal (Carbon) · drawer: Drawer (Ant Design, Atlassian), Offcanvas (Bootstrap), side sheet (Material), side panel (Carbon), slide-over, flyout
 
-Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays inside. `ds.confirm()` returns a Promise.
+Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays inside. `ds.confirm()` returns a Promise and opens on Cancel, so Enter cannot confirm by accident. Its buttons are `#ds-confirm-ok` and `#ds-confirm-cancel` (or `#<id>-ok` with `id: '…'`) for tests and page scripts. Footers of dialogs, cards and forms wrap when the buttons do not fit.
 
 ```html
 <button class="ds-btn ds-btn-primary" data-ds-open="#dlg-form">เปิด dialog</button>
@@ -453,7 +453,9 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
 
 ## Breadcrumb, steps
 
-**Also called:** breadcrumb: Breadcrumb (every system, APG), breadcrumbs · steps: Stepper (Material), progress indicator (Carbon), Steps (Ant Design), progress tracker (Atlassian), step indicator; a timeline is `.ds-steps` too (Timeline in Ant Design) · wizard (`data-ds-wizard`, in the form template): multi-step form
+**Also called:** breadcrumb: Breadcrumb (every system, APG), breadcrumbs · steps: Stepper (Material), progress indicator (Carbon), Steps (Ant Design), progress tracker (Atlassian), step indicator; a timeline is `.ds-steps` too (Timeline in Ant Design) · wizard (`data-ds-wizard`, in the form template): multi-step form · `.ds-wizard-footer`: action bar, button bar
+
+The wizard's bar at the bottom (`.ds-wizard-footer`) wraps: buttons that do not fit go to a second row at the right, each at full width, so four buttons fit a phone.
 
 ```html
 <ol class="ds-breadcrumb"><li><a href="#">หน้าหลัก</a></li><li><a href="#">โครงการ</a></li><li aria-current="page">PRJ-002</li></ol>
@@ -463,6 +465,22 @@ Uses the browser's `<dialog>`: Esc and a click outside close it, focus stays ins
   <li class="ds-step is-current">งบประมาณ</li>
   <li class="ds-step">ตรวจทาน</li>
 </ol>
+<div class="ds-wizard-footer">
+  <span class="ds-wizard-progress">ขั้นที่ 3 จาก 4</span>
+  <button type="button" class="ds-btn ds-btn-ghost">ยกเลิก</button>
+  <button type="button" class="ds-btn"><i data-ds-icon="save"></i>บันทึกร่าง</button>
+  <button type="button" class="ds-btn"><i data-ds-icon="chevron-left"></i>ย้อนกลับ</button>
+  <button type="button" class="ds-btn ds-btn-primary">ถัดไป<i data-ds-icon="chevron-right"></i></button>
+</div>
+<div style="max-width: 360px">
+  <div class="ds-wizard-footer">
+    <span class="ds-wizard-progress">ขั้นที่ 3 จาก 4 (กล่อง 360px)</span>
+    <button type="button" class="ds-btn ds-btn-ghost">ยกเลิก</button>
+    <button type="button" class="ds-btn"><i data-ds-icon="save"></i>บันทึกร่าง</button>
+    <button type="button" class="ds-btn"><i data-ds-icon="chevron-left"></i>ย้อนกลับ</button>
+    <button type="button" class="ds-btn ds-btn-primary">ถัดไป<i data-ds-icon="chevron-right"></i></button>
+  </div>
+</div>
 ```
 
 ## Stat, progress, avatar, empty

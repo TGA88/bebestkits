@@ -24,7 +24,8 @@
    Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
    And a small API: ds.toast(msg, {type, title, timeout}), ds.confirm({title, message, ok, cancel,
-   danger}) -> Promise<boolean>, ds.open(sel), ds.close(sel), ds.setTheme('dark'|'light'),
+   danger, id}) -> Promise<boolean> (opens on Cancel; the dialog is #<id>, its buttons #<id>-ok and
+   #<id>-cancel; id defaults to ds-confirm), ds.open(sel), ds.close(sel), ds.setTheme('dark'|'light'),
    ds.busy(true|false), ds.icon(name) -> SVG string, ds.icons (the names), ds.init(root) for
    markup added later. More in forms.js (select, upload, wizard, ds.result), dates.js, charts.js
    (ds.chart) and datagrid.js (ds.datagrid). */
@@ -186,16 +187,25 @@
     if (d && d.open) d.close(value);
   }
   function confirm(opts) {
-    const o = Object.assign({ title: 'ยืนยัน', message: '', ok: 'ยืนยัน', cancel: 'ยกเลิก', danger: false }, opts || {});
-    const d = document.createElement('dialog'), id = 'ds-confirm-' + (++seq);
+    const o = Object.assign({ title: 'ยืนยัน', message: '', ok: 'ยืนยัน', cancel: 'ยกเลิก', danger: false, id: '' }, opts || {});
+    // a fixed id, so a test or a page script can find the buttons: #ds-confirm-ok · #ds-confirm-cancel
+    // (or #<id>-ok with your own id); a second confirm open at the same time gets ds-confirm-<n>
+    let id = String(o.id || 'ds-confirm');
+    if (document.getElementById(id)) {
+      if (o.id) console.warn('[ds] ds.confirm id "' + id + '" is already on the page');
+      id = (o.id || 'ds-confirm') + '-' + (++seq);
+    }
+    const d = document.createElement('dialog');
+    d.id = id;
     d.className = 'ds-dialog ds-dialog-sm';
     d.setAttribute('role', 'alertdialog');
     d.setAttribute('aria-labelledby', id + '-title');
     if (o.message) d.setAttribute('aria-describedby', id + '-msg');
-    d.innerHTML = '<div class="ds-dialog-header"><h2 class="ds-dialog-title" id="' + id + '-title">' + esc(o.title) + '</h2></div>' +
-      '<div class="ds-dialog-body" id="' + id + '-msg">' + esc(o.message) + '</div>' +
-      '<div class="ds-dialog-footer"><button class="ds-btn" value="cancel">' + esc(o.cancel) + '</button>' +
-      '<button class="ds-btn ' + (o.danger ? 'ds-btn-danger' : 'ds-btn-primary') + '" value="ok">' + esc(o.ok) + '</button></div>';
+    const eid = esc(id);
+    d.innerHTML = '<div class="ds-dialog-header"><h2 class="ds-dialog-title" id="' + eid + '-title">' + esc(o.title) + '</h2></div>' +
+      '<div class="ds-dialog-body" id="' + eid + '-msg">' + esc(o.message) + '</div>' +
+      '<div class="ds-dialog-footer"><button type="button" class="ds-btn" id="' + eid + '-cancel" value="cancel">' + esc(o.cancel) + '</button>' +
+      '<button type="button" class="ds-btn ' + (o.danger ? 'ds-btn-danger' : 'ds-btn-primary') + '" id="' + eid + '-ok" value="ok">' + esc(o.ok) + '</button></div>';
     document.body.appendChild(d);
     return new Promise(resolve => {
       d.addEventListener('click', e => {
@@ -204,8 +214,9 @@
       });
       d.addEventListener('close', () => { resolve(d.returnValue === 'ok'); d.remove(); });
       d.showModal();
-      // APG alertdialog: start on the least destructive button, so Enter cannot delete by accident
-      d.querySelector(o.danger ? '[value="cancel"]' : '[value="ok"]').focus();
+      // APG alertdialog: start on the least destructive button, so an Enter meant for the page
+      // (or a double click) cannot confirm by accident; OK is one Tab away
+      d.querySelector('[value="cancel"]').focus();
     });
   }
 

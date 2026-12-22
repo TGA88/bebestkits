@@ -31,7 +31,8 @@ Brandkit behaviors — plain JS, no dependencies, works from a <script> tag (als
   Keyboard, ARIA and focus of every component: references/behaviour.md of the skill.
 
   And a small API: ds.toast(msg, {type, title, timeout}), ds.confirm({title, message, ok, cancel,
-  danger}) -> Promise<boolean>, ds.open(sel), ds.close(sel), ds.setTheme('dark'|'light'),
+  danger, id}) -> Promise<boolean> (opens on Cancel; the dialog is #<id>, its buttons #<id>-ok and
+  #<id>-cancel; id defaults to ds-confirm), ds.open(sel), ds.close(sel), ds.setTheme('dark'|'light'),
   ds.busy(true|false), ds.icon(name) -> SVG string, ds.icons (the names), ds.init(root) for
   markup added later. More in forms.js (select, upload, wizard, ds.result), dates.js, charts.js
   (ds.chart) and datagrid.js (ds.datagrid).

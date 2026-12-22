@@ -118,11 +118,13 @@ Guidelines, and why they matter:
     `.ds-table-toolbar`, compact fields with an `aria-label`, `data-ds-filter-clear` last, the
     table's tools at the right); it wraps on narrow screens. More than that: a drawer
     (`.ds-dialog.ds-drawer`) plus chips above the table.
-  - Long create flows: wizard (`data-ds-wizard`). Short ones: a dialog.
+  - Long create flows: wizard (`data-ds-wizard`). Short ones: a dialog. Put every button of the
+    wizard in its `.ds-wizard-footer`; the bar wraps on a phone, so four buttons are fine.
   - A long form or detail page in parts that open and close: accordion (`.ds-accordion` of
     `<details class="ds-collapse">`). One part to show or hide: `<details class="ds-collapse">`.
   - After a submit: `ds.result(...)` for the big moment, `ds.toast(...)` for small confirmations,
-    `ds.confirm({danger: true})` before deleting.
+    `ds.confirm({danger: true})` before deleting. It opens on Cancel; give it an `id`
+    (`ds.confirm({id: 'delete-po', …})`) when a test or script has to press `#delete-po-ok`.
   - A number next to a label: `.ds-count` is red and means "needs attention" (unread, errors).
     A plain count, such as cards in a column or rows behind a tab, is `.ds-count ds-count-neutral`.
 - **Status is never color alone.** A badge, count or chip has words (or an `aria-label` when it

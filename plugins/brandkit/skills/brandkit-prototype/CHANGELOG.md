@@ -3,6 +3,26 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.4.2 — 2026-12-22
+
+- Wizard bar: `.ds-wizard-footer` wraps. Buttons that do not fit go to a second row at the right,
+  each keeping its full width, so four or five buttons (cancel, save draft, back, next) fit a 375px
+  screen. Before, the bar grew wider than the screen and the page scrolled sideways.
+  On a phone the step text ("ขั้นที่ 1 จาก 3") takes its own row and the buttons fill their rows,
+  two to a row for four buttons. A `.ds-spacer` in the bar is now hidden: the step text already
+  pushes the buttons to the right.
+  The footers of cards (`.ds-card-footer`), forms (`.ds-form-actions`) and dialogs
+  (`.ds-dialog-footer`) wrap the same way.
+- `ds.confirm()`:
+  - always opens on Cancel, also without `danger: true`. Before, a plain confirm opened on OK, so an
+    Enter could confirm by accident. OK is one Tab away.
+  - has ids for tests and page scripts: the dialog is `#ds-confirm` and its buttons are
+    `#ds-confirm-ok` and `#ds-confirm-cancel`. Pass `id: 'delete-po'` for `#delete-po-ok` and
+    `#delete-po-cancel`. A second confirm open at the same time gets a number after the id.
+  - A test that pressed Enter to confirm now cancels: click `#ds-confirm-ok` instead (or Tab, then
+    Enter).
+- Catalog: a wizard bar with four buttons, full width and in a 360px box.
+
 ## 1.4.1 — 2026-12-21
 
 Fixes to the tree table from a prototype in real use (a three-level work list beside a panel that

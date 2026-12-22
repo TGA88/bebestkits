@@ -111,8 +111,9 @@ APG pattern: alertdialog.
 - **ARIA:**
   - `ds.confirm` sets `role="alertdialog"`, `aria-labelledby` (title) and `aria-describedby` (message).
   - `ds.result` sets `aria-labelledby` and `aria-describedby`.
+- **Ids:** the confirm dialog is `#ds-confirm`, its buttons `#ds-confirm-ok` and `#ds-confirm-cancel`. Pass `id: 'delete-project'` for `#delete-project-ok` / `-cancel`. A second confirm open at the same time gets a number after the id.
 - **Focus:**
-  - On open, `ds.confirm` focuses OK. With `danger: true` it focuses **Cancel**, the least destructive button.
+  - On open, `ds.confirm` focuses **Cancel**, the least destructive button, with or without `danger`. OK is one Tab away, so an Enter or a double click cannot confirm by accident.
   - `ds.result` focuses its one button.
   - On close, focus returns to the element that had it (native).
 - **Don't:**
@@ -366,6 +367,7 @@ APG pattern: grid (data grid). It has one Tab stop.
   - Next checks the current step and focuses the first invalid field.
   - The current step has `aria-current="step"`, and done steps show ✓.
   - Step changes are not announced, and focus does not move to the new step.
+  - The footer bar wraps: buttons that do not fit go to a second row at the right, so 4 or 5 buttons fit a 375px screen. On a phone the step text has its own row and the buttons fill their rows. The tab order stays the DOM order.
 - **Counter:** a polite live region that updates on every keystroke.
 - **Chart:**
   - `role="img"` named by `title` or `label`. Without either the name is empty, so always pass one.
