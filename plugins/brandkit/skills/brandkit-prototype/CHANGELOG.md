@@ -3,6 +3,40 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.4.3 — 2026-12-22
+
+- Phone layout (under the md breakpoint, 768px): the page gutter and the padding of cards in the page
+  are 16px instead of 28px and 24px, and the wizard bar's padding is 12px. The bar of a 3-step
+  wizard with four buttons on a 375px screen is 3 rows (142px) instead of 4 (194px): back and the
+  last button now share a row.
+- Date pickers: `form.reset()` (or a reset button) puts `data-ds-date` and `data-ds-date-range`
+  back to the value the page started with, hidden inputs included, and closes the calendar. Before,
+  the hidden input kept the last value and the field showed the raw ISO date (2026-12-07).
+- Upload: a rejected file (wrong type, too large, over the limit) leaves the list when the next
+  files are added. Before, with `data-max-files="1"` a rejected file stayed in the list beside the
+  accepted one.
+- Filter bar: fields shrink before the row wraps, so beside a half-screen panel the filters and the
+  clear button stay in one row. A squeezed select ends its text with "…". On a phone two fields share
+  a row instead of one.
+- `new_review.py --read`: a page or item that some reviewers answered and others did not is no
+  longer left out of the summary. It is listed under "ตอบไม่ครบทุกคน" (answered by some reviewers,
+  not all), and every entry with a missing answer has a line naming who has not answered.
+- Review rounds: SKILL.md and references/review.md say to check each comment against the page
+  (a comment about a button the page does not have, page text that contradicts an agreed item).
+- Eval round 8 does not follow step 3 of `standards/skill/references/eval-round.md` (both configs of
+  every case). This is an exception to STDR-SKILL-004, approved by the PO through the main session on
+  2026-12-22, to keep the round inside its token budget. with_skill ran for all 10 cases.
+  without_skill ran again only for online-shop and purchase-approval, whose prompts changed. The other
+  8 reuse the iteration-7 outputs: their old assertions are carried over and only the new or reworded
+  ones were graded on those outputs. The reason: a run without the skill uses neither the kit nor the
+  skill, so its output does not depend on this version.
+  A shared check script (`autocheck.py` in the workspace) measured widths, focus, years, downloads and
+  dark mode once per run, and the graders worked from its results. The round's token cap was 3.2M,
+  orchestration included; the PO raised it to 3.4M so that the requirement case with the skill could
+  be graded in full. The round used about 3.5M (runs 1.97M, graders 1.04M, orchestration about
+  0.5M), over the raised cap, because grading every assertion with evidence cost more than planned.
+  Result: with the skill 115/116 (99.2%), without 87/116 (71.0%).
+
 ## 1.4.2 — 2026-12-22
 
 - Wizard bar: `.ds-wizard-footer` wraps. Buttons that do not fit go to a second row at the right,

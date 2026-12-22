@@ -7,6 +7,7 @@
    Locale: <html lang="th"> (default) shows Buddhist-era years (07/12/2569, ธันวาคม 2569);
    lang="en" or data-ds-locale="en" shows 07/12/2026. Typing dd/mm/yyyy works in both.
    Events: "change" on the hidden input(s), "ds-change" on the visible input with detail {value} or {start, end}.
+   form.reset() puts both pickers back to the value the page started with (no events, like any reset).
 */
 (function () {
   'use strict';
@@ -106,6 +107,11 @@
     return h;
   }
 
+  // a form reset leaves a hidden input as it is: put the picker back to its first value ourselves
+  function onReset(input, fn) {
+    document.addEventListener('reset', e => { if (!e.defaultPrevented && input.form && e.target === input.form) fn(); });
+  }
+
   // ======================= single date =======================
   function enhanceDate(input) {
     if (input.dataset.dsDone) return;
@@ -121,7 +127,13 @@
     input.placeholder = input.placeholder || loc.ph;
     btn.setAttribute('aria-label', loc.open);
     let value = parseISO(store.value), view = value || today(), mode = 'days';
-    input.value = fmt(value, loc);
+    input.value = input.defaultValue = fmt(value, loc);
+    const first = value;
+    onReset(input, () => {
+      if (!panel.hidden) close(false);
+      value = first; store.value = iso(first);
+      input.removeAttribute('aria-invalid');
+    });
 
     function set(d, closeIt) {
       value = d;
@@ -218,6 +230,13 @@
     let dStart, dEnd, hover = null, view;
     const show = () => { input.value = start ? fmt(start, loc) + ' – ' + fmt(end || start, loc) : ''; };
     show();
+    input.defaultValue = input.value;
+    const first = [start, end];
+    onReset(input, () => {
+      if (!panel.hidden) close(false);
+      [start, end] = first; hStart.value = iso(start); hEnd.value = iso(end);
+      input.removeAttribute('aria-invalid');
+    });
 
     function render() {
       const lo = dStart && (dEnd || hover) ? (dEnd || hover) < dStart ? (dEnd || hover) : dStart : dStart;

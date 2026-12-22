@@ -7,6 +7,7 @@
                                                 changed it from code? select.dispatchEvent(new Event('ds-sync'))
    <textarea maxlength="200" data-ds-count>     "12/200" counter under the field
    <div data-ds-upload data-accept=".pdf,.xlsx" data-max-files="5" data-max-size="25">   (MB; upload is simulated)
+                                                a rejected file shows its reason until the next files are added
    <div data-ds-wizard>                         .ds-steps + [data-ds-step] panels + data-ds-next / data-ds-prev / data-ds-finish
    ds.result({type: 'success'|'error'|'warning', title, message, ok}) -> Promise
 */
@@ -246,6 +247,8 @@
       root.dispatchEvent(new CustomEvent('ds-upload-change', { bubbles: true, detail: { files: files.filter(f => f.done).map(f => ({ name: f.name, size: f.size })) } }));
     }
     function add(fileList) {
+      // a rejected file from an earlier try leaves the list: errors are about the files just added
+      for (let i = files.length; i--;) if (files[i].error) files.splice(i, 1);
       [...fileList].forEach(file => {
         const ext = '.' + (file.name.split('.').pop() || '').toLowerCase();
         const f = { name: file.name, size: file.size, progress: 0, done: false };

@@ -78,10 +78,17 @@ python3 <skill>/scripts/new_review.py --read review/round-1          # every fee
 python3 <skill>/scripts/new_review.py --read ~/Downloads/feedback-Ann.json
 ```
 
-The summary lists, in this order: pages that need a change, items answered no or not sure, other
-comments, general comments, what nobody answered, then what everyone agreed with. With several
-reviewers, each answer carries its reviewer's name, so you can see where they disagree. Don't pick
-a side: ask the user.
+The summary lists, in this order: pages that need a change, items answered no or not sure, what
+some reviewers answered and others did not, other comments, general comments, what nobody
+answered, then what everyone agreed with. Every page and item is in one of these lists. With
+several reviewers, each answer carries its reviewer's name, and a line "not answered yet" names who
+gave no answer, so you can see where they disagree or who still has to answer. Don't pick a side:
+ask the user.
+
+Check each comment against the page before you pass it on: open the page (or search its file) for
+what the comment is about. A reviewer may praise or ask about something the page does not have
+(a button that is not there), or a page may already say something that contradicts an item the
+reviewers agreed with. Tell the user about each mismatch, with the page and what it shows.
 
 If a reviewer could not send the file and pasted the text from "Copy as text" instead, read that
 text the same way.

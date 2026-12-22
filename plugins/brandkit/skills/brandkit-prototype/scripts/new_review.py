@@ -38,12 +38,14 @@ WORDS = {
            "change": "หน้าที่ต้องแก้", "no": "ข้อที่ตอบว่าไม่ใช่หรือไม่แน่ใจ", "notes": "ความเห็นอื่น ๆ บนหน้าและข้อ",
            "general": "ความเห็นทั่วไป", "open": "ยังไม่มีใครตอบ", "okpages": "หน้าที่ทุกคนบอกว่าถูกแล้ว",
            "yesitems": "ข้อที่ทุกคนตอบว่าใช่", "ok": "ถูกแล้ว", "chg": "ต้องแก้", "yes": "ใช่", "nope": "ไม่ใช่",
-           "unsure": "ไม่แน่ใจ", "none": "ไม่มี", "page": "หน้า", "item": "ข้อ"},
+           "unsure": "ไม่แน่ใจ", "none": "ไม่มี", "page": "หน้า", "item": "ข้อ",
+           "partial": "ตอบไม่ครบทุกคน", "missing": "ยังไม่ตอบ"},
     "en": {"group": "To confirm", "summary": "Feedback summary", "round": "Round", "reviewers": "Reviewers",
            "change": "Pages that need a change", "no": "Items answered no or not sure", "notes": "Other comments on pages and items",
            "general": "General comments", "open": "Not answered by anyone", "okpages": "Pages everyone said are right",
            "yesitems": "Items everyone answered yes", "ok": "right", "chg": "needs a change", "yes": "yes", "nope": "no",
-           "unsure": "not sure", "none": "none", "page": "page", "item": "item"},
+           "unsure": "not sure", "none": "none", "page": "page", "item": "item",
+           "partial": "Answered by some reviewers, not all", "missing": "not answered yet"},
 }
 
 
@@ -265,6 +267,7 @@ def summarize(paths, words=None) -> str:
     w = words or WORDS["en" if files[0].get("lang") == "en" else "th"]
     word = {"ok": w["ok"], "change": w["chg"], "yes": w["yes"], "no": w["nope"], "unsure": w["unsure"]}
     rnd = files[0].get("round")
+    everyone = list(dict.fromkeys(f.get("reviewer") or "?" for f in files))
     lines = [f"# {w['summary']}: {files[0].get('title', '')} · {w['round']} {rnd}",
              f"{w['reviewers']}: " + ", ".join(f.get("reviewer") or "?" for f in files), ""]
 
@@ -284,28 +287,49 @@ def summarize(paths, words=None) -> str:
         lines.append("")
 
     def said(answers, show=lambda s, c: True):
-        return [f"  - {who}: {word.get(s, '—')}" + (f" — {c}" if c else "") for who, s, c in answers if (s or c) and show(s, c)]
+        return [f"  - {who}: " + " — ".join(x for x in (word.get(s), c) if x) for who, s, c in answers if (s or c) and show(s, c)]
 
+    def done_some(e):
+        return any(s for _, s, _ in e["answers"])
+
+    def missing(e):
+        """reviewers who gave this page or item no answer (null, or the item is not in their file)"""
+        done = {who for who, s, _ in e["answers"] if s}
+        return [who for who in everyone if who not in done]
+
+    def with_missing(e):
+        rows = said(e["answers"])
+        if done_some(e) and (m := missing(e)):
+            rows.append(f"  - {w['missing']}: " + ", ".join(m))
+        return rows
+
+    page_line = lambda k, e: f"- {e['title'] or k} ({k})"
+    item_line = lambda e: f"- [{e['group']}] {e['text']}" + (f" ({e['page']})" if e["page"] else "")
     change = [(k, e) for k, e in pages.items() if any(s == "change" for _, s, _ in e["answers"])]
-    block(w["change"], [r for k, e in change for r in [f"- {e['title'] or k} ({k})", *said(e["answers"])]])
+    block(w["change"], [r for k, e in change for r in [page_line(k, e), *with_missing(e)]])
     no = [e for e in items.values() if any(s in ("no", "unsure") for _, s, _ in e["answers"])]
-    block(w["no"], [r for e in no for r in [f"- [{e['group']}] {e['text']}" + (f" ({e['page']})" if e["page"] else ""), *said(e["answers"])]])
+    block(w["no"], [r for e in no for r in [item_line(e), *with_missing(e)]])
+    # the rest that someone answered (all of them yes / right) but not everyone: nothing may drop out of the summary
+    part_p = [(k, e) for k, e in pages.items() if (k, e) not in change and done_some(e) and missing(e)]
+    part_i = [e for e in items.values() if e not in no and done_some(e) and missing(e)]
+    block(w["partial"], [r for k, e in part_p for r in [f"- {w['page']} {page_line(k, e)[2:]}", *with_missing(e)]]
+          + [r for e in part_i for r in [f"- {w['item']} {item_line(e)[2:]}", *with_missing(e)]])
     other = []
     for k, e in pages.items():
-        if (k, e) not in change and (rows := said(e["answers"], lambda s, c: bool(c))):
+        if (k, e) not in change and (k, e) not in part_p and (rows := said(e["answers"], lambda s, c: bool(c))):
             other += [f"- {w['page']} {e['title'] or k} ({k})", *rows]
     for e in items.values():
-        if e not in no and (rows := said(e["answers"], lambda s, c: bool(c))):
+        if e not in no and e not in part_i and (rows := said(e["answers"], lambda s, c: bool(c))):
             other += [f"- {w['item']} [{e['group']}] {e['text']}", *rows]
     block(w["notes"], other)
     gen = [f"- {f.get('reviewer') or '?'}: {f['general']}" for f in files if f.get("general")]
     block(w["general"], gen)
-    open_ = [f"- {w['page']} {k}" for k, e in pages.items() if not any(s for _, s, _ in e["answers"])]
-    open_ += [f"- {w['item']} [{e['group']}] {e['text']}" for e in items.values() if not any(s for _, s, _ in e["answers"])]
+    open_ = [f"- {w['page']} {page_line(k, e)[2:]}" for k, e in pages.items() if not done_some(e)]
+    open_ += [f"- {w['item']} {item_line(e)[2:]}" for e in items.values() if not done_some(e)]
     block(w["open"], open_)
-    okp = [f"- {e['title'] or k} ({k})" for k, e in pages.items() if e["answers"] and all(s == "ok" for _, s, _ in e["answers"])]
+    okp = [f"- {e['title'] or k} ({k})" for k, e in pages.items() if not missing(e) and all(s == "ok" for _, s, _ in e["answers"])]
     block(w["okpages"], okp)
-    yes = [f"- [{e['group']}] {e['text']}" for e in items.values() if e["answers"] and all(s == "yes" for _, s, _ in e["answers"])]
+    yes = [f"- [{e['group']}] {e['text']}" for e in items.values() if not missing(e) and all(s == "yes" for _, s, _ in e["answers"])]
     block(w["yesitems"], yes)
     return "\n".join(lines).rstrip() + "\n"
 

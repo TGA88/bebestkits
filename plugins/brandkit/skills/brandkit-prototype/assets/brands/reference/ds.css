@@ -88,6 +88,8 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
   .ds-shell .ds-sidebar { width: 0; padding: 0; }
   .ds-shell .ds-main { margin-left: 0; }
   .ds-shell.is-open .ds-sidebar { padding: var(--space-4) var(--space-3); }
+  /* phone: narrower page gutters and compact cards, so forms and the wizard bar keep their width */
+  .ds-main { --space-page-x: var(--space-4); --space-card: var(--space-card-sm); }
 }
 
 /* site layout, for customer-facing pages (shop, booking, portal): no side menu, centered content,
@@ -307,9 +309,12 @@ body { margin: 0; font: var(--font-body); color: var(--color-body); background: 
 .ds-filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-inline); padding: var(--space-card-sm); }
 .ds-table-toolbar:has(> .ds-filter-bar) { flex-wrap: nowrap; align-items: flex-start; }
 .ds-table-toolbar > .ds-filter-bar { flex: 1 1 0; min-width: 0; padding: 0; }
+/* fields start from 0 and grow, so a row wraps only when every field is at its min-width: the clear button
+   stays in the row beside a half-screen panel; a squeezed select ends its text with … */
 .ds-filter-bar > .ds-field, .ds-filter-bar > .ds-input, .ds-filter-bar > .ds-select, .ds-filter-bar > .ds-input-group,
-.ds-filter-bar > .ds-date { flex: 1 1 7rem; min-width: 6rem; max-width: 16rem; }
+.ds-filter-bar > .ds-date { flex: 1 1 0; min-width: 6rem; max-width: 16rem; }
 .ds-filter-bar > .ds-input-group, .ds-filter-bar > .ds-field-wide { flex-grow: 2; max-width: 22rem; }
+.ds-filter-bar > .ds-select, .ds-filter-bar > .ds-field > .ds-select { text-overflow: ellipsis; }
 .ds-filter-bar > .ds-input-group > .ds-input { width: 100%; }
 
 /* ---------- tree table: <table class="ds-table ds-tree-table" data-ds-tree> with aria-level on rows ----------
@@ -673,6 +678,7 @@ a.ds-file-name:hover { color: var(--color-link); text-decoration: underline; }
 .ds-wizard-footer > .ds-spacer { display: none; }  /* the progress text already pushes the buttons right */
 @media (max-width: 767px) {
   /* phone: step text on its own row, then the buttons fill their rows (two a row for 4 buttons) */
+  .ds-wizard-footer { padding: var(--space-3); gap: var(--space-2); }
   .ds-wizard-footer > .ds-wizard-progress { flex-basis: 100%; }
   .ds-wizard-footer > .ds-btn { flex: 1 0 auto; }
 }

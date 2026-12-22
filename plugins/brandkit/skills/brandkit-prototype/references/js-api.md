@@ -50,6 +50,7 @@ Brandkit forms: combobox, character counter, upload, wizard, result dialog.
                                                changed it from code? select.dispatchEvent(new Event('ds-sync'))
   <textarea maxlength="200" data-ds-count>     "12/200" counter under the field
   <div data-ds-upload data-accept=".pdf,.xlsx" data-max-files="5" data-max-size="25">   (MB; upload is simulated)
+                                               a rejected file shows its reason until the next files are added
   <div data-ds-wizard>                         .ds-steps + [data-ds-step] panels + data-ds-next / data-ds-prev / data-ds-finish
   ds.result({type: 'success'|'error'|'warning', title, message, ok}) -> Promise
 ```
@@ -66,6 +67,7 @@ Brandkit dates: date picker and date range picker. Values are ISO (YYYY-MM-DD) i
   Locale: <html lang="th"> (default) shows Buddhist-era years (07/12/2569, ธันวาคม 2569);
   lang="en" or data-ds-locale="en" shows 07/12/2026. Typing dd/mm/yyyy works in both.
   Events: "change" on the hidden input(s), "ds-change" on the visible input with detail {value} or {start, end}.
+  form.reset() puts both pickers back to the value the page started with (no events, like any reset).
 ```
 
 ## charts.js

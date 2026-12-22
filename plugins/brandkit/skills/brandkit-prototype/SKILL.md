@@ -116,7 +116,8 @@ Guidelines, and why they matter:
     `data-ds-presets="false"` for bookings).
   - Filters of a list: up to about four in one row above the table (`.ds-filter-bar` inside
     `.ds-table-toolbar`, compact fields with an `aria-label`, `data-ds-filter-clear` last, the
-    table's tools at the right); it wraps on narrow screens. More than that: a drawer
+    table's tools at the right); beside a half-screen panel the fields shrink and stay in one row,
+    and on a phone they wrap. More than that: a drawer
     (`.ds-dialog.ds-drawer`) plus chips above the table.
   - Long create flows: wizard (`data-ds-wizard`). Short ones: a dialog. Put every button of the
     wizard in its `.ds-wizard-footer`; the bar wraps on a phone, so four buttons are fine.
@@ -223,8 +224,10 @@ feedback. Otherwise end the hand-over with one line saying you can make one.
    `review/round-<N>/index.html`, answer, and press Send, which saves `feedback-<name>.json`.
    The user puts the files in `review/round-<N>/`.
 4. When the files are back, run `new_review.py --read review/round-<N>`. Show the user the summary
-   it prints: what needs a change, the items answered no, and where reviewers disagree. Ask the
-   user to decide each disagreement, and confirm the list of changes with them before you edit.
+   it prints: what needs a change, the items answered no, where reviewers disagree, and who has not
+   answered. Check each comment against the page (a comment about a button the page does not have,
+   page text that contradicts an agreed item) and point out what does not match. Ask the user to
+   decide each disagreement, and confirm the list of changes with them before you edit.
    Then change the pages, write the next `items.md` (the changes, plus the items still open), and
    make the next round.
 

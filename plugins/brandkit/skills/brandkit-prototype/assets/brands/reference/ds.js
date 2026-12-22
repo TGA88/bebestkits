@@ -527,6 +527,7 @@
                                                 changed it from code? select.dispatchEvent(new Event('ds-sync'))
    <textarea maxlength="200" data-ds-count>     "12/200" counter under the field
    <div data-ds-upload data-accept=".pdf,.xlsx" data-max-files="5" data-max-size="25">   (MB; upload is simulated)
+                                                a rejected file shows its reason until the next files are added
    <div data-ds-wizard>                         .ds-steps + [data-ds-step] panels + data-ds-next / data-ds-prev / data-ds-finish
    ds.result({type: 'success'|'error'|'warning', title, message, ok}) -> Promise
 */
@@ -766,6 +767,8 @@
       root.dispatchEvent(new CustomEvent('ds-upload-change', { bubbles: true, detail: { files: files.filter(f => f.done).map(f => ({ name: f.name, size: f.size })) } }));
     }
     function add(fileList) {
+      // a rejected file from an earlier try leaves the list: errors are about the files just added
+      for (let i = files.length; i--;) if (files[i].error) files.splice(i, 1);
       [...fileList].forEach(file => {
         const ext = '.' + (file.name.split('.').pop() || '').toLowerCase();
         const f = { name: file.name, size: file.size, progress: 0, done: false };
@@ -885,6 +888,7 @@
    Locale: <html lang="th"> (default) shows Buddhist-era years (07/12/2569, ธันวาคม 2569);
    lang="en" or data-ds-locale="en" shows 07/12/2026. Typing dd/mm/yyyy works in both.
    Events: "change" on the hidden input(s), "ds-change" on the visible input with detail {value} or {start, end}.
+   form.reset() puts both pickers back to the value the page started with (no events, like any reset).
 */
 (function () {
   'use strict';
@@ -984,6 +988,11 @@
     return h;
   }
 
+  // a form reset leaves a hidden input as it is: put the picker back to its first value ourselves
+  function onReset(input, fn) {
+    document.addEventListener('reset', e => { if (!e.defaultPrevented && input.form && e.target === input.form) fn(); });
+  }
+
   // ======================= single date =======================
   function enhanceDate(input) {
     if (input.dataset.dsDone) return;
@@ -999,7 +1008,13 @@
     input.placeholder = input.placeholder || loc.ph;
     btn.setAttribute('aria-label', loc.open);
     let value = parseISO(store.value), view = value || today(), mode = 'days';
-    input.value = fmt(value, loc);
+    input.value = input.defaultValue = fmt(value, loc);
+    const first = value;
+    onReset(input, () => {
+      if (!panel.hidden) close(false);
+      value = first; store.value = iso(first);
+      input.removeAttribute('aria-invalid');
+    });
 
     function set(d, closeIt) {
       value = d;
@@ -1096,6 +1111,13 @@
     let dStart, dEnd, hover = null, view;
     const show = () => { input.value = start ? fmt(start, loc) + ' – ' + fmt(end || start, loc) : ''; };
     show();
+    input.defaultValue = input.value;
+    const first = [start, end];
+    onReset(input, () => {
+      if (!panel.hidden) close(false);
+      [start, end] = first; hStart.value = iso(start); hEnd.value = iso(end);
+      input.removeAttribute('aria-invalid');
+    });
 
     function render() {
       const lo = dStart && (dEnd || hover) ? (dEnd || hover) < dStart ? (dEnd || hover) : dStart : dStart;

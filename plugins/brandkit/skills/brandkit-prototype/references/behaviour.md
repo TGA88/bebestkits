@@ -288,6 +288,7 @@ Built after the APG date picker dialog, but see the gaps below.
   - Opening leaves focus in the field.
   - Choosing a day, Today or Clear (date) closes the calendar and focuses the field.
   - A preset, Apply or Cancel (range) closes it and focuses the field.
+- **Form reset:** `form.reset()` or a reset button puts the field and its hidden input(s) back to the value the page started with, closes the calendar and clears `aria-invalid`. Like any reset, it fires no `change` or `ds-change`.
 - **Don't:** make the range picker the only way to enter a date range when keyboard use matters. Give two date inputs instead (from / to).
 
 ## Tree table `table.ds-tree-table[data-ds-tree]` · split view `[data-ds-split]`
@@ -361,13 +362,14 @@ APG pattern: grid (data grid). It has one Tab stop.
 - **Upload:**
   - The drop zone is `role="button"` `tabindex="0"`; Enter or Space opens the file picker.
   - At the file limit it gets `aria-disabled="true"`.
+  - A rejected file (wrong type, too large, over the limit) stays in the list with its reason until the next files are added, then leaves. It never counts toward the limit.
   - Each file's remove button is named.
   - Progress is visual only.
 - **Wizard:**
   - Next checks the current step and focuses the first invalid field.
   - The current step has `aria-current="step"`, and done steps show ✓.
   - Step changes are not announced, and focus does not move to the new step.
-  - The footer bar wraps: buttons that do not fit go to a second row at the right, so 4 or 5 buttons fit a 375px screen. On a phone the step text has its own row and the buttons fill their rows. The tab order stays the DOM order.
+  - The footer bar wraps: buttons that do not fit go to a second row at the right, so 4 or 5 buttons fit a 375px screen. On a phone the step text has its own row and the buttons fill their rows, two a row; the page gutter, cards and the bar use smaller padding there, so the bar is 3 rows high with 4 buttons. The tab order stays the DOM order.
 - **Counter:** a polite live region that updates on every keystroke.
 - **Chart:**
   - `role="img"` named by `title` or `label`. Without either the name is empty, so always pass one.
