@@ -3,6 +3,27 @@
 Newest first. A project made with an older version keeps its old kit files until
 `scripts/update_project.py` refreshes them.
 
+## 1.4.5 — 2026-12-22
+
+- Toast: the kit adds the empty live region (`.ds-toasts`, `role="status"`) when the page loads.
+  Before, it was made together with the first toast, and a screen reader does not read text that
+  arrives in a region it has not seen yet, so the first toast of a page was silent.
+- SKILL.md: beside an open split panel the table's columns scroll sideways in their box; they are
+  never hidden. references/behaviour.md says the same under split view.
+- SKILL.md, review round: the reply names every disagreement between reviewers (who said what, on
+  which page or item) and leaves none only in `summary.md`.
+- Eval round 10 was smaller than a full round: an exception to STDR-SKILL-004, the first after the
+  full round 9, allowed by the PO on 2026-12-22. Reason: 1.4.5 changes only the skill text and the
+  kit, which the without-skill config never uses, and the three cases it touches are known. Tested
+  instead: the with-skill config of tree, kanban and read-feedback run afresh with their own
+  headless Chrome, every assertion graded in full; the without-skill results are reused from
+  round 9 (same prompts and assertions). Result: with the skill 32/32 (round 9 on the same cases
+  30/32): the tree table now scrolls sideways beside the open panel, and the read-feedback reply
+  names both reviewer disagreements itself. Without the skill (round 9) 22/32. The kanban page
+  announced its refused move through its own `role="alert"` area, so the load-time toast region
+  was only seen to exist, not heard. Tokens: runs 0.40M, graders 0.26M, orchestration about 0.15M,
+  about 0.8M in all. The next release may skip once more at most.
+
 ## 1.4.4 — 2026-12-22
 
 - Required radio group: put `data-err-required="<what to choose>"` on any one radio of the group, and

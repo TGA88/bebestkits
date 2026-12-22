@@ -217,7 +217,7 @@ CSS only.
 
 - **States:** info, success, error and warning, shown by the icon and its color. Toasts animate in and out.
 - **Keys:** none. The ✕ button is a native button.
-- **ARIA:** the container `.ds-toasts` is `role="status"` `aria-live="polite"`, for every type including errors.
+- **ARIA:** the container `.ds-toasts` is `role="status"` `aria-live="polite"`, for every type including errors. The kit adds the empty container when the page loads, so a screen reader also reads the first toast. Don't make your own live region for toasts.
 - **Focus:** not moved. A toast closes by itself after 4 s; `timeout: 0` keeps it.
 - **Don't:**
   - Put an error the user must act on only in a toast. Show it next to the field or in an alert too.
@@ -327,10 +327,13 @@ APG pattern: treegrid. The full keyboard list is in the Tree table section of co
 - **Split view:**
   - A list row with `data-ds-split-select` gets `tabindex="0"`; Enter or Space picks it.
   - The picked row gets `aria-current="true"`, which is styled as selected.
+  - With the panel open the list is narrower: a table in a `.ds-table-wrap` then scrolls sideways
+    (`is-wide`), so every column stays reachable.
 - **Don't:**
   - use the tree table for one level, or for editing cells. Use `.ds-table` or the data grid;
   - put expand / collapse all as text buttons, or the how-to-use as a paragraph above the table:
     the tools have both (`check_page.py` warns about text buttons).
+  - hide columns while the split panel is open. Let the table scroll sideways instead.
 
 ## Data grid `ds.datagrid()` `[data-ds-datagrid]`
 

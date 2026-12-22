@@ -221,16 +221,24 @@
   }
 
   // ---- toast
-  function toast(message, opts) {
-    const o = Object.assign({ type: 'info', title: '', timeout: 4000 }, opts || {});
+  // The live region is made empty when the page loads (init), not with the first toast: a screen
+  // reader only announces changes to a region it already knows, so a region added together with its
+  // text is not read
+  function toastBox() {
     let box = document.querySelector('.ds-toasts');
     if (!box) {
       box = document.createElement('div');
       box.className = 'ds-toasts';
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-live', 'polite');
       document.body.appendChild(box);
     }
+    if (!box.hasAttribute('role')) box.setAttribute('role', 'status');
+    if (!box.hasAttribute('aria-live')) box.setAttribute('aria-live', 'polite');
+    return box;
+  }
+  function initToastRegion(root) { if ((root || document) === document && document.body) toastBox(); }
+  function toast(message, opts) {
+    const o = Object.assign({ type: 'info', title: '', timeout: 4000 }, opts || {});
+    const box = toastBox();
     const t = document.createElement('div');
     t.className = 'ds-toast ds-toast-' + o.type;
     t.innerHTML = icon(TOAST_ICON[o.type] || 'info') + '<div class="ds-toast-body">' +
@@ -506,7 +514,7 @@
     if (b && !b.closest('[aria-disabled="true"]')) { const bar = b.closest('.ds-filter-bar, .ds-table-toolbar'); if (bar) clearFilters(bar); }
   });
 
-  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles, initTableWraps];
+  const enhancers = [renderIcons, initTabs, initDropdowns, initToggles, initTableWraps, initToastRegion];
   function init(root) { enhancers.forEach(fn => fn(root || document)); }
   initTheme();
   window.ds = { toast, confirm, open, close, setTheme, busy, icon, icons: Object.keys(ICONS), init, renderIcons,

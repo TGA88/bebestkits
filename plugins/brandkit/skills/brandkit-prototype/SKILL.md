@@ -108,7 +108,8 @@ Guidelines, and why they matter:
     (`data-ds-tree`), collapsed at the top level, never a flat table. Expand / collapse all and
     how-to-use come from the tree's own tools (`data-ds-tree-tools`: icon buttons with tooltips and
     an (i) help popover at the top right), not text buttons or a paragraph above the table.
-    Going through items one by one beside the list: split view (`data-ds-split`). A long list that
+    Going through items one by one beside the list: split view (`data-ds-split`); while the panel
+    is open the table's columns scroll sideways in their box, never hidden. A long list that
     scrolls with the page: `.ds-table-wrap.is-sticky`.
   - Long option lists, or several choices: `<select data-ds-combobox>` (`multiple`). 2–4 choices
     that need explaining: radio cards. On/off: switch.
@@ -227,7 +228,9 @@ feedback. Otherwise end the hand-over with one line saying you can make one.
    it prints: what needs a change, the items answered no, where reviewers disagree, and who has not
    answered. Check each comment against the page (a comment about a button the page does not have,
    page text that contradicts an agreed item) and point out what does not match. Ask the user to
-   decide each disagreement, and confirm the list of changes with them before you edit.
+   decide each disagreement, and confirm the list of changes with them before you edit. Name every
+   disagreement in your reply (who said what, on which page or item); don't leave any only in
+   `summary.md`.
    Then change the pages, write the next `items.md` (the changes, plus the items still open), and
    make the next round.
 
